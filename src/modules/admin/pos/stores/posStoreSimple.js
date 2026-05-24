@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import Swal from 'sweetalert2'
 import api from '../../../../service/api.js'
+import { useAuthStore } from '../../../login/store/authStore.js'
 
 export const usePosStore = defineStore('posSimple', {
 
@@ -437,9 +438,11 @@ export const usePosStore = defineStore('posSimple', {
         // CREAR VENTA
         // =================================================
 
-        await api.post('/ventas/simple', {
+        const authStore = useAuthStore()
 
-          empleadoId: 1,
+        await api.post('/ventas', {
+
+          empleadoId: authStore.user?.id ?? null,
 
           items: this.carrito.map((item) => ({
             productoId: item.id,

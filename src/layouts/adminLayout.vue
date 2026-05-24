@@ -1,5 +1,5 @@
 <template>
-  <div class="d-flex vh-100 overflow-hidden" style="background-color: #f8f8ff">
+  <div class="d-flex vh-100 overflow-hidden" style="background-color: #0d0d1a">
     <!-- SIDEBAR -->
     <aside
       :class="sidebarOpen ? 'sidebar-open' : 'sidebar-closed'"
@@ -25,9 +25,12 @@
       </header>
 
       <!-- Sidebar Nav -->
-      <nav class="grow py-3 px-2 overflow-auto d-flex flex-column gap-1">
+      <nav class="flex-grow-1 py-3 px-2 overflow-auto d-flex flex-column gap-1">
+
+        <!-- Sección general -->
+        <p v-if="sidebarOpen" class="nav-section-label">General</p>
         <router-link
-          v-for="item in menuItems"
+          v-for="item in menuGeneral"
           :key="item.to"
           :to="item.to"
           class="nav-item-link d-flex align-items-center gap-3 px-3 py-2 rounded-3 text-decoration-none position-relative nav-group"
@@ -36,15 +39,35 @@
         >
           <font-awesome-icon :icon="item.icon" class="shrink-0" style="width: 20px" />
           <span v-if="sidebarOpen" class="small text-truncate">{{ item.label }}</span>
-          <!-- Tooltip collapsed -->
-          <div
-            v-if="!sidebarOpen"
-            class="nav-tooltip position-absolute text-white small px-2 py-1 rounded-2 text-nowrap shadow"
-            style="background-color: #685aff; border: 1px solid rgba(255,255,255,0.2); left: 56px; z-index: 50"
-          >
+          <div v-if="!sidebarOpen"
+               class="nav-tooltip position-absolute text-white small px-2 py-1 rounded-2 text-nowrap shadow"
+               style="background-color: #685aff; border: 1px solid rgba(255,255,255,0.2); left: 56px; z-index: 50">
             {{ item.label }}
           </div>
         </router-link>
+
+        <!-- Sección admin -->
+        <template v-if="isAdmin">
+          <p v-if="sidebarOpen" class="nav-section-label mt-3">Administración</p>
+          <div v-else class="nav-divider" />
+          <router-link
+            v-for="item in menuAdmin"
+            :key="item.to"
+            :to="item.to"
+            class="nav-item-link d-flex align-items-center gap-3 px-3 py-2 rounded-3 text-decoration-none position-relative nav-group"
+            :class="$route.path === item.to ? 'nav-active fw-semibold' : 'text-white text-opacity-75 nav-inactive'"
+            :style="$route.path === item.to ? 'background-color: #F0FFC3;' : ''"
+          >
+            <font-awesome-icon :icon="item.icon" class="shrink-0" style="width: 20px" />
+            <span v-if="sidebarOpen" class="small text-truncate">{{ item.label }}</span>
+            <div v-if="!sidebarOpen"
+                 class="nav-tooltip position-absolute text-white small px-2 py-1 rounded-2 text-nowrap shadow"
+                 style="background-color: #685aff; border: 1px solid rgba(255,255,255,0.2); left: 56px; z-index: 50">
+              {{ item.label }}
+            </div>
+          </router-link>
+        </template>
+
       </nav>
 
       <!-- Sidebar Footer -->
@@ -64,8 +87,8 @@
             <p class="small fw-bold text-white text-truncate mb-0">
               {{ authStore.user?.nombre ?? 'Usuario' }}
             </p>
-            <p class="text-white text-opacity-50 text-capitalize mb-0" style="font-size: 0.7rem">
-              {{ authStore.user?.role ?? '' }}
+            <p class="text-white text-opacity-50 mb-0" style="font-size: 0.7rem">
+              {{ roleBadge }}
             </p>
           </div>
         </div>
@@ -80,26 +103,25 @@
     </aside>
 
     <!-- MAIN CONTENT -->
-    <!-- ✅ FIX 1: flex-1 → flex-grow-1 (flex-1 es Tailwind, no Bootstrap) -->
-    <div class="grow d-flex flex-column overflow-hidden">
+    <div class="flex-grow-1 d-flex flex-column overflow-hidden" style="min-width: 0">
       <!-- Top Header -->
-      <header class="bg-white shadow-sm px-4 py-3 d-flex align-items-center justify-content-between">
+      <header class="px-4 py-3 d-flex align-items-center justify-content-between" style="background: rgba(13,13,26,0.9); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(104,90,255,0.18);">
         <div class="d-flex align-items-center gap-3">
           <button
             @click="sidebarOpen = !sidebarOpen"
-            class="btn btn-link p-0 text-decoration-none"
-            style="color: #685aff"
+            class="btn p-0 text-decoration-none"
+            style="color: rgba(255,255,255,0.5); background: none; border: none;"
           >
             <font-awesome-icon :icon="sidebarOpen ? 'times' : 'bars'" class="fs-5" />
           </button>
           <nav aria-label="breadcrumb">
             <ol class="breadcrumb mb-0 small">
               <li class="breadcrumb-item">
-                <router-link to="/dashboard" class="text-decoration-none text-secondary">
+                <router-link to="/dashboard" class="text-decoration-none" style="color: rgba(255,255,255,0.4)">
                   Inicio
                 </router-link>
               </li>
-              <li v-if="$route.meta?.title" class="breadcrumb-item active fw-semibold" style="color: #685aff">
+              <li v-if="$route.meta?.title" class="breadcrumb-item active fw-semibold" style="color: #9ccfff">
                 {{ $route.meta.title }}
               </li>
             </ol>
@@ -108,13 +130,14 @@
         <div class="d-flex align-items-center gap-3">
           <time
             :datetime="currentTime"
-            class="small font-monospace text-secondary d-none d-md-block px-3 py-1 rounded-2 bg-light"
+            class="small font-monospace d-none d-md-block px-3 py-1 rounded-2"
+            style="color: rgba(255,255,255,0.4); background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08)"
           >
             {{ currentTime }}
           </time>
           <div
             class="d-flex align-items-center gap-2 px-3 py-1 rounded-pill"
-            style="background-color: #f0ffc3"
+            style="background: rgba(240,255,195,0.08); border: 1px solid rgba(240,255,195,0.2)"
           >
             <div
               class="rounded-circle d-flex align-items-center justify-content-center"
@@ -122,7 +145,7 @@
             >
               <font-awesome-icon icon="user" class="text-white" style="font-size: 0.65rem" />
             </div>
-            <span class="small fw-semibold d-none d-md-block" style="color: #685aff">
+            <span class="small fw-semibold d-none d-md-block" style="color: #f0ffc3">
               {{ authStore.user?.nombre ?? 'Usuario' }}
             </span>
           </div>
@@ -130,8 +153,7 @@
       </header>
 
       <!-- Page Content -->
-      <!-- ✅ FIX 1: flex-1 → flex-grow-1 -->
-      <main class="grow overflow-auto p-4">
+      <main class="flex-grow-1 overflow-auto p-4">
         <RouterView />
       </main>
     </div>
@@ -150,15 +172,27 @@ export default {
     return {
       sidebarOpen: true,
       currentTime: '',
-      menuItems: [
-        { to: '/dashboard', icon: 'chart-bar', label: 'Dashboard' },
-        { to: '/consolas', icon: 'gamepad', label: 'Consolas' },
-        { to: '/games', icon:'compact-disc', label : 'Juegos'},
-        { to: '/pago-qr', icon: 'shopping-cart', label: 'Pago QR' },
-        { to: '/productos', icon: 'hamburger', label: 'Productos'},
-        { to:'/sesiones', icon:'watchman-monitoring',label:'Sesiones'}
+      menuGeneral: [
+        { to: '/dashboard',  icon: 'chart-bar',   label: 'Dashboard' },
+        { to: '/consolas',   icon: 'gamepad',      label: 'Consolas' },
+        { to: '/games',      icon: 'compact-disc', label: 'Juegos' },
+        { to: '/productos',  icon: 'hamburger',    label: 'Productos' },
+        { to: '/sesiones',   icon: 'stopwatch',    label: 'Sesiones' },
+      ],
+      menuAdmin: [
+        { to: '/reportes/ventas',        icon: 'file-alt',       label: 'Ventas' },
+        { to: '/reportes/reservaciones', icon: 'calendar-check', label: 'Reservaciones' },
+        { to: '/usuarios',               icon: 'users',          label: 'Usuarios' },
       ],
     }
+  },
+  computed: {
+    isAdmin() {
+      return this.authStore.user?.role === 'admin'
+    },
+    roleBadge() {
+      return this.authStore.user?.role === 'admin' ? 'Administrador' : 'Empleado'
+    },
   },
   mounted() {
     this.updateTime()
@@ -175,7 +209,6 @@ export default {
 }
 </script>
 
-<!-- ✅ FIX 2: Un solo bloque <style scoped> (se eliminó el duplicado con valores distintos) -->
 <style scoped>
 .sidebar {
   transition: width 0.3s ease;
@@ -210,5 +243,18 @@ export default {
   background-color: rgba(255, 91, 91, 0.8) !important;
   color: #fff !important;
   opacity: 1;
+}
+
+.nav-section-label {
+  font-size: 0.65rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.08em;
+  color: rgba(255,255,255,0.3);
+  margin: 0 0.75rem 0.25rem;
+  padding: 0;
+}
+.nav-divider {
+  height: 1px;
+  background: rgba(255,255,255,0.15);
+  margin: 0.5rem 0.75rem;
 }
 </style>

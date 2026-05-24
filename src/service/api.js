@@ -7,4 +7,14 @@ const api = axios.create({
   }
 })
 
+api.interceptors.request.use(config => {
+  const url = config.url.replace(/^\//, '')
+  config.url = url.startsWith('api/') ? url : `api/${url}`
+
+  const token = localStorage.getItem('token') || localStorage.getItem('clienteToken')
+  if (token) config.headers.Authorization = `Bearer ${token}`
+
+  return config
+})
+
 export default api

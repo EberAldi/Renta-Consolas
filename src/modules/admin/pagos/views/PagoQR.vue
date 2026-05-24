@@ -216,7 +216,7 @@ export default {
 
       try {
         // ⬇️ Ajusta el endpoint al que usa tu backend de Mercado Pago
-        const { data } = await api.post('/api/mercadopago/qr/', {
+        const { data } = await api.post('pagos/qr', {
           description: this.form.description,
           amount: this.form.amount,
           external_reference: this.form.externalReference || undefined,
@@ -239,7 +239,7 @@ export default {
 
       try {
         // ⬇️ Ajusta el endpoint de verificación al de tu backend
-        const { data } = await api.get(`/api/mercadopago/status/${this.qrData.order_id ?? this.form.externalReference}/`)
+        const { data } = await api.get(`pagos/estado/${this.qrData.order_id ?? this.form.externalReference}`)
         this.estado = data.status // 'pendiente' | 'aprobado' | 'rechazado'
 
         if (this.estado === 'aprobado' || this.estado === 'rechazado') {

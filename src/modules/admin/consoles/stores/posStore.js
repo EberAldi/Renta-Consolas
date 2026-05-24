@@ -1,9 +1,7 @@
-// src/stores/posStore.js
-
 import { defineStore } from 'pinia'
 import Swal from 'sweetalert2'
-import axios from 'axios'
 import api from '../../../../service/api.js'
+import { useAuthStore } from '../../../login/store/authStore.js'
 
 export const usePosStore = defineStore('pos', {
   state: () => ({
@@ -179,6 +177,8 @@ export const usePosStore = defineStore('pos', {
 
   try {
 
+    const authStore = useAuthStore()
+
     // =====================================================
     // TOTALES
     // =====================================================
@@ -207,7 +207,7 @@ export const usePosStore = defineStore('pos', {
         {
           consolaId: this.ventaActiva.id,
 
-          empleadoId: 1,
+          empleadoId: authStore.user?.id ?? null,
 
           juegoId:
             juegoSeleccionado?.id || null,
@@ -504,7 +504,7 @@ export const usePosStore = defineStore('pos', {
       {
         consolaId: this.ventaActiva.id,
 
-        empleadoId: 1,
+        empleadoId: authStore.user?.id ?? null,
 
         juegoId:
           juegoSeleccionado?.id || null,
@@ -521,7 +521,7 @@ export const usePosStore = defineStore('pos', {
 
     await api.post(`/ventas`, {
 
-      empleadoId: 1,
+      empleadoId: authStore.user?.id ?? null,
 
       sesionId: sesion.id,
 
