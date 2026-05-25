@@ -93,21 +93,9 @@ export const useAuthStore = defineStore('auth', {
 
     // Clientes vía Auth0 (maneja Google internamente)
     // El backend findOrCreateFromAuth0 busca/crea en tabla clientes
-    async loginConAuth0() {
-      try {
-        const base = import.meta.env.VITE_API_URL?.replace(/\/$/, '') ?? 'http://localhost:3000'
-        const res  = await fetch(`${base}/api/auth/auth0/status`).catch(() => null)
-        if (res && !res.ok) {
-          const body = await res.json().catch(() => ({}))
-          if (body.message?.toLowerCase().includes('auth0')) {
-            Swal.fire({ icon: 'error', title: 'Google no disponible', text: 'El login con Google no está configurado en el servidor. Usa email y contraseña.', ...SWAL_DARK })
-            return
-          }
-        }
-        window.location.href = `${base}/api/auth/auth0?prompt=select_account`
-      } catch {
-        window.location.href = `${(import.meta.env.VITE_API_URL ?? 'http://localhost:3000').replace(/\/$/, '')}/api/auth/auth0?prompt=select_account`
-      }
+    loginConAuth0() {
+      const base = import.meta.env.VITE_API_URL?.replace(/\/$/, '') ?? 'http://localhost:3000'
+      window.location.href = `${base}/api/auth/auth0?prompt=select_account`
     },
 
     // Callback compartido — detecta el tipo por el role del JWT
