@@ -94,7 +94,8 @@ export const useAuthStore = defineStore('auth', {
     // Clientes vía Auth0 (maneja Google internamente)
     // El backend findOrCreateFromAuth0 busca/crea en tabla clientes
     loginConAuth0() {
-      window.location.href = 'http://localhost:3000/api/auth/auth0?prompt=select_account'
+      const base = import.meta.env.VITE_API_URL?.replace(/\/$/, '') ?? 'http://localhost:3000'
+      window.location.href = `${base}/api/auth/auth0?prompt=select_account`
     },
 
     // Callback compartido — detecta el tipo por el role del JWT
