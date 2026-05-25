@@ -31,6 +31,11 @@ const router = createRouter({
       component: () => import('../modules/login/views/login.vue'),
     },
     {
+      path: '/auth/callback',
+      name: 'auth-callback',
+      component: () => import('../modules/auth/views/AuthCallback.vue'),
+    },
+    {
       path: '/login-cliente',
       name: 'login-cliente',
       component: () => import('../modules/cliente/views/LoginCliente.vue'),
@@ -109,6 +114,12 @@ const router = createRouter({
           meta: { title: 'Sesiones', roles: ['admin', 'empleado'] },
         },
         {
+          path: 'sesiones/historial',
+          name: 'sesiones-historial',
+          component: () => import('../modules/admin/sesiones/views/HistorialSesiones.vue'),
+          meta: { title: 'Historial de Sesiones', roles: ['admin'] },
+        },
+        {
           path: 'reportes/ventas',
           name: 'reportes-ventas',
           component: () => import('../modules/admin/reportes/views/ReportesVentas.vue'),
@@ -121,10 +132,22 @@ const router = createRouter({
           meta: { title: 'Reservaciones', roles: ['admin'] },
         },
         {
+          path: 'reportes/usuarios',
+          name: 'reportes-usuarios',
+          component: () => import('../modules/admin/reportes/views/ReportesUsuarios.vue'),
+          meta: { title: 'Reporte de Usuarios', roles: ['admin'] },
+        },
+        {
           path: 'usuarios',
           name: 'usuarios',
           component: () => import('../modules/admin/usuarios/views/UsuariosView.vue'),
           meta: { title: 'Usuarios', roles: ['admin'] },
+        },
+        {
+          path: 'canjes',
+          name: 'canjes',
+          component: () => import('../modules/admin/canjes/views/CanjesView.vue'),
+          meta: { title: 'Canjear puntos', roles: ['admin', 'empleado'] },
         },
       ],
     },

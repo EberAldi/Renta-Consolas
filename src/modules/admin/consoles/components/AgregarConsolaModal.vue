@@ -14,8 +14,8 @@
               <font-awesome-icon icon="gamepad" />
             </div>
             <div>
-              <h2 class="modal-title-custom">Nueva Consola</h2>
-              <p class="modal-subtitle">Completa los datos y agrega los controles</p>
+              <h2 class="modal-title-custom">{{ store.consolaEditar ? 'Editar Consola' : 'Nueva Consola' }}</h2>
+              <p class="modal-subtitle">{{ store.consolaEditar ? 'Modifica los datos de la consola' : 'Completa los datos y agrega los controles' }}</p>
             </div>
           </div>
           <button class="btn-close-custom" @click="cerrar">
@@ -142,7 +142,7 @@
           <button class="btn-submit" :disabled="store.isLoading" @click="guardar">
             <span v-if="store.isLoading" class="spinner-border spinner-border-sm me-2" />
             <font-awesome-icon v-else icon="floppy-disk" class="me-2" />
-            Guardar consola
+            {{ store.consolaEditar ? 'Guardar cambios' : 'Guardar consola' }}
           </button>
         </footer>
 
@@ -189,6 +189,23 @@ export default {
     }
   },
 
+  watch: {
+    visible(val) {
+      if (val && this.store.consolaEditar) {
+        const c = this.store.consolaEditar
+        const marcaKnown = this.marcas.includes(c.marca)
+        this.form.nombre = c.nombre
+        this.form.marca = marcaKnown ? c.marca : 'Otra'
+        this.form.marcaCustom = marcaKnown ? '' : c.marca
+        this.form.precioPorHora = c.precioPorHora
+        this.form.controles = []
+      } else if (!val) {
+        this.form = { nombre: '', marca: '', marcaCustom: '', precioPorHora: null, controles: [] }
+        this.errors = { nombre: '', marca: '', precioPorHora: '' }
+      }
+    },
+  },
+
   methods: {
     agregarControl() {
       this.form.controles.push({ estado: 'disponible' })
@@ -220,15 +237,17 @@ export default {
       if (!this.validar()) return
 
       const marcaFinal = this.form.marca === 'Otra' ? this.form.marcaCustom : this.form.marca
+      const payload = {
+        nombre: this.form.nombre.trim(),
+        marca: marcaFinal.trim(),
+        precioPorHora: this.form.precioPorHora,
+      }
 
-      await this.store.crearConsola(
-        {
-          nombre: this.form.nombre.trim(),
-          marca: marcaFinal.trim(),
-          precioPorHora: this.form.precioPorHora,
-        },
-        this.form.controles,
-      )
+      if (this.store.consolaEditar) {
+        await this.store.editarConsola(this.store.consolaEditar.id, payload)
+      } else {
+        await this.store.crearConsola(payload, this.form.controles)
+      }
 
       this.cerrar()
     },

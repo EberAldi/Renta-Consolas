@@ -40,24 +40,23 @@
     </div>
 
     <!-- Table -->
-    <section class="rounded-4 overflow-hidden"
-             style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07)">
+    <section class="tabla-section">
       <div class="table-responsive">
-        <table class="table align-middle mb-0 dark-table">
+        <table class="table align-middle mb-0">
           <thead>
-            <tr style="border-bottom: 1px solid rgba(255,255,255,0.07)">
+            <tr>
               <th class="th-cell">Usuario</th>
-              <th class="th-cell">Email</th>
+              <th class="th-cell d-none d-md-table-cell">Email</th>
               <th class="th-cell">Rol</th>
-              <th class="th-cell">Registrado</th>
+              <th class="th-cell d-none d-lg-table-cell">Registrado</th>
               <th class="th-cell text-end">Acciones</th>
             </tr>
           </thead>
 
           <tbody v-if="store.isLoading">
             <tr v-for="n in 5" :key="n">
-              <td colspan="5" class="p-4">
-                <div class="skeleton" style="height: 16px; border-radius: 6px" />
+              <td colspan="5" class="px-4 py-3">
+                <div class="skeleton" style="height: 14px; border-radius: 6px" />
               </td>
             </tr>
           </tbody>
@@ -70,12 +69,12 @@
                     {{ iniciales(u.name ?? u.nombre ?? '?') }}
                   </div>
                   <div>
-                    <p class="fw-bold small mb-0" style="color: #fff">{{ u.name ?? u.nombre }}</p>
-                    <p class="mb-0" style="font-size: 0.7rem; color: rgba(255,255,255,0.3)">ID #{{ u.id }}</p>
+                    <p class="fw-bold small mb-0 td-primary">{{ u.name ?? u.nombre }}</p>
+                    <p class="mb-0 td-muted" style="font-size: 0.7rem">ID #{{ u.id }}</p>
                   </div>
                 </div>
               </td>
-              <td class="td-cell" style="color: rgba(255,255,255,0.6); font-size: 0.875rem">
+              <td class="td-cell td-secondary d-none d-md-table-cell" style="font-size: 0.875rem">
                 {{ u.email }}
               </td>
               <td class="td-cell">
@@ -83,14 +82,14 @@
                   {{ u.role === 'admin' ? 'Administrador' : 'Empleado' }}
                 </span>
               </td>
-              <td class="td-cell" style="color: rgba(255,255,255,0.35); font-size: 0.8rem">
+              <td class="td-cell td-muted d-none d-lg-table-cell" style="font-size: 0.8rem">
                 {{ formatFecha(u.createdAt) }}
               </td>
               <td class="td-cell text-end">
                 <button
-                  class="btn btn-sm rounded-3 fw-semibold"
-                  style="background: rgba(255,107,107,0.1); color: #ff6b6b; border: 1px solid rgba(255,107,107,0.2)"
+                  class="btn-trash"
                   @click="store.eliminarUsuario(u.id)"
+                  title="Eliminar usuario"
                 >
                   <font-awesome-icon icon="trash" />
                 </button>
@@ -98,12 +97,14 @@
             </tr>
 
             <tr v-if="store.usuarios.length === 0">
-              <td colspan="5" class="text-center p-5">
-                <div class="mx-auto mb-3 rounded-circle d-flex align-items-center justify-content-center"
-                     style="width: 60px; height: 60px; background: rgba(104,90,255,0.1)">
-                  <font-awesome-icon icon="users" style="color: #685aff; font-size: 1.4rem" />
+              <td colspan="5">
+                <div class="empty-state">
+                  <div class="empty-icon-wrap">
+                    <font-awesome-icon icon="users" />
+                  </div>
+                  <p class="empty-title">Sin usuarios registrados</p>
+                  <p class="empty-sub">Crea el primer usuario con el botón de arriba</p>
                 </div>
-                <p class="fw-semibold mb-0" style="color: rgba(255,255,255,0.35)">No hay usuarios registrados</p>
               </td>
             </tr>
           </tbody>
@@ -246,16 +247,91 @@ export default {
   font-size: 0.7rem; font-weight: 900; color: #0d0d1a;
 }
 
-.th-cell {
-  padding: 0.75rem 1rem; font-size: 0.72rem; font-weight: 700;
-  text-transform: uppercase; letter-spacing: 0.05em;
-  color: rgba(255,255,255,0.4);
-  background: rgba(255,255,255,0.02);
-  border: none;
+/* Table container */
+.tabla-section {
+  background: rgba(255,255,255,0.025);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 1rem;
+  overflow: hidden;
 }
-.td-cell { padding: 0.85rem 1rem; border-color: rgba(255,255,255,0.05) !important; }
-.tabla-row { transition: background 0.15s; }
-.tabla-row:hover { background: rgba(104,90,255,0.05); }
+/* Override Bootstrap white table background */
+.tabla-section table {
+  --bs-table-bg: transparent;
+  --bs-table-color: #fff;
+  --bs-table-border-color: rgba(255,255,255,0.05);
+  --bs-table-accent-bg: transparent;
+  --bs-table-bg-state: transparent;
+  --bs-table-bg-type: transparent;
+  --bs-table-hover-bg: transparent;
+  --bs-table-hover-color: #fff;
+}
+
+/* Headers */
+.th-cell {
+  padding: 0.8rem 1rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: rgba(255,255,255,0.55);
+  background: rgba(104,90,255,0.08);
+  border: none !important;
+  border-bottom: 1px solid rgba(104,90,255,0.2) !important;
+  white-space: nowrap;
+}
+
+/* Cells */
+.td-cell {
+  padding: 0.9rem 1rem;
+  border-color: rgba(255,255,255,0.04) !important;
+  white-space: nowrap;
+}
+.td-primary  { color: #fff; }
+.td-secondary { color: rgba(255,255,255,0.6); }
+.td-muted    { color: rgba(255,255,255,0.35); }
+
+/* Row hover — inset left accent */
+.tabla-row { transition: background 0.15s, box-shadow 0.15s; }
+.tabla-row:hover {
+  background: rgba(104,90,255,0.07) !important;
+  box-shadow: inset 3px 0 0 #685aff;
+}
+
+/* Trash button */
+.btn-trash {
+  padding: 0.35rem 0.7rem;
+  background: rgba(255,107,107,0.08);
+  border: 1px solid rgba(255,107,107,0.2);
+  border-radius: 0.5rem;
+  color: #ff6b6b;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+.btn-trash:hover {
+  background: rgba(255,107,107,0.18);
+  border-color: rgba(255,107,107,0.5);
+}
+
+/* Empty state */
+.empty-state {
+  display: flex; flex-direction: column; align-items: center;
+  padding: 3.5rem 1rem; text-align: center;
+}
+.empty-icon-wrap {
+  width: 64px; height: 64px; border-radius: 1rem;
+  background: rgba(104,90,255,0.1);
+  border: 1px solid rgba(104,90,255,0.2);
+  display: flex; align-items: center; justify-content: center;
+  color: #685aff; font-size: 1.5rem;
+  margin-bottom: 1rem;
+}
+.empty-title {
+  font-size: 0.95rem; font-weight: 700;
+  color: rgba(255,255,255,0.5); margin: 0 0 0.35rem;
+}
+.empty-sub {
+  font-size: 0.8rem; color: rgba(255,255,255,0.25); margin: 0;
+}
 
 /* Modal */
 .modal-backdrop {
@@ -295,11 +371,12 @@ export default {
 .dark-input:focus { border-color: #685aff; box-shadow: 0 0 0 3px rgba(104,90,255,0.2); }
 .dark-input::placeholder { color: rgba(255,255,255,0.25); }
 
+/* Skeleton */
 .skeleton {
   background: linear-gradient(90deg,
-    rgba(255,255,255,0.05) 25%,
-    rgba(255,255,255,0.09) 50%,
-    rgba(255,255,255,0.05) 75%);
+    rgba(255,255,255,0.04) 25%,
+    rgba(255,255,255,0.08) 50%,
+    rgba(255,255,255,0.04) 75%);
   background-size: 200% 100%;
   animation: shimmer 1.4s infinite;
 }

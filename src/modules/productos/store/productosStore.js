@@ -8,6 +8,7 @@ export const useProductsStore = defineStore('productos', {
   state: () => ({
     productos: [],
     modalAbierto: false,
+    productoEditar: null,
     filtroActivo: 'todos',
     isLoading: false,
 
@@ -56,11 +57,18 @@ export const useProductsStore = defineStore('productos', {
     },
 
     abrirModal() {
+      this.productoEditar = null
+      this.modalAbierto = true
+    },
+
+    abrirModalEditar(producto) {
+      this.productoEditar = producto
       this.modalAbierto = true
     },
 
     cerrarModal() {
       this.modalAbierto = false
+      this.productoEditar = null
     },
 
     async fetchProductos() {
@@ -99,6 +107,8 @@ export const useProductsStore = defineStore('productos', {
           precio: Number(datos.precio),
           stock: Number(datos.stock),
           categoria: datos.categoria,
+          disponibleConPuntos: Boolean(datos.disponibleConPuntos),
+          costoEnPuntos: datos.disponibleConPuntos ? Number(datos.costoEnPuntos) : 0,
         })
 
         this.productos.push(data)
@@ -122,6 +132,29 @@ export const useProductsStore = defineStore('productos', {
           text: 'No se pudo agregar el producto',
         })
 
+      } finally {
+        this.isLoading = false
+      }
+    },
+
+    async editarProducto(id, datos) {
+      try {
+        this.isLoading = true
+        const { data } = await api.put(`/productos/${id}`, {
+          nombre: datos.nombre.trim(),
+          precio: Number(datos.precio),
+          stock: Number(datos.stock),
+          categoria: datos.categoria,
+          disponibleConPuntos: Boolean(datos.disponibleConPuntos),
+          costoEnPuntos: datos.disponibleConPuntos ? Number(datos.costoEnPuntos) : 0,
+        })
+        const index = this.productos.findIndex((p) => p.id === id)
+        if (index !== -1) this.productos[index] = data
+        Swal.fire({ icon: 'success', title: 'Producto actualizado', showConfirmButton: false, timer: 1500 })
+        this.cerrarModal()
+      } catch (error) {
+        console.error(error)
+        Swal.fire({ icon: 'error', title: 'Error', text: 'No se pudo actualizar el producto' })
       } finally {
         this.isLoading = false
       }

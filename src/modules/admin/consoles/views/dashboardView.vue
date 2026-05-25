@@ -29,7 +29,7 @@
       </div>
     </section>
 
-    <!-- MAIN -->
+    <!-- MAIN ROW -->
     <div class="row g-4">
 
       <!-- LEFT -->
@@ -37,38 +37,47 @@
 
         <!-- RENTAS ACTIVAS -->
         <article class="dark-card rounded-4 overflow-hidden">
-          <header class="px-4 py-3" style="border-bottom: 1px solid rgba(255,255,255,0.07)">
+          <header class="px-4 py-3 d-flex align-items-center justify-content-between"
+                  style="border-bottom: 1px solid rgba(255,255,255,0.07)">
             <h2 class="fw-black fs-6 mb-0" style="color: #fff">Rentas activas</h2>
+            <span class="badge-activas">{{ store.rentasActivas.length }} activa{{ store.rentasActivas.length !== 1 ? 's' : '' }}</span>
           </header>
           <div class="table-responsive">
-            <table class="table align-middle mb-0 small">
+            <table class="table align-middle mb-0 small rentas-table">
               <thead>
-                <tr style="border-bottom: 1px solid rgba(255,255,255,0.07)">
-                  <th class="px-4 py-3 fw-bold border-0" style="color: rgba(255,255,255,0.4); background: rgba(255,255,255,0.02)">#</th>
-                  <th class="py-3 fw-bold border-0" style="color: rgba(255,255,255,0.4); background: rgba(255,255,255,0.02)">Consola</th>
-                  <th class="py-3 fw-bold border-0" style="color: rgba(255,255,255,0.4); background: rgba(255,255,255,0.02)">Inicio</th>
-                  <th class="py-3 fw-bold border-0" style="color: rgba(255,255,255,0.4); background: rgba(255,255,255,0.02)">Duración</th>
-                  <th class="py-3 fw-bold border-0" style="color: rgba(255,255,255,0.4); background: rgba(255,255,255,0.02)">Monto</th>
+                <tr>
+                  <th class="dash-th">Consola</th>
+                  <th class="dash-th">Inicio</th>
+                  <th class="dash-th">Duración</th>
+                  <th class="dash-th">Transcurrido</th>
+                  <th class="dash-th">Monto</th>
                 </tr>
               </thead>
               <tbody>
-                <tr v-for="renta in store.rentasActivas" :key="renta.id" class="table-row-dark">
-                  <td class="px-4" style="color: rgba(255,255,255,0.35)">{{ renta.id }}</td>
-                  <td class="fw-semibold" style="color: #fff">{{ renta.consola }}</td>
-                  <td style="color: rgba(255,255,255,0.6)">{{ renta.inicio }}</td>
-                  <td>
+                <tr v-for="renta in store.rentasActivas" :key="renta.id" class="dash-row">
+                  <td class="dash-td fw-semibold" style="color: #fff">{{ renta.consola }}</td>
+                  <td class="dash-td" style="color: rgba(255,255,255,0.6)">{{ renta.inicio }}</td>
+                  <td class="dash-td">
                     <span class="badge rounded-pill fw-bold"
-                          style="background: rgba(240,255,195,0.12); color: #f0ffc3">
+                          style="background: rgba(240,255,195,0.12); color: #f0ffc3; border: 1px solid rgba(240,255,195,0.2)">
                       {{ renta.duracion }}
                     </span>
                   </td>
-                  <td class="fw-bold" style="color: #685aff">
+                  <td class="dash-td">
+                    <span class="timer-badge" :class="timerClase(renta)">
+                      {{ tiempoTranscurrido(renta) }}
+                    </span>
+                  </td>
+                  <td class="dash-td fw-bold" style="color: #685aff">
                     ${{ renta.monto }}
                   </td>
                 </tr>
                 <tr v-if="store.rentasActivas.length === 0">
-                  <td colspan="5" class="text-center py-4" style="color: rgba(255,255,255,0.25)">
-                    Sin rentas activas
+                  <td colspan="5" class="text-center py-5">
+                    <div style="color: rgba(255,255,255,0.2); font-size: 2rem; margin-bottom: 0.5rem">
+                      <font-awesome-icon icon="stopwatch" />
+                    </div>
+                    <p class="small mb-0" style="color: rgba(255,255,255,0.25)">Sin rentas activas</p>
                   </td>
                 </tr>
               </tbody>
@@ -76,15 +85,16 @@
           </div>
         </article>
 
-        <!-- INGRESOS -->
-        <article class="rounded-4 p-4 text-white"
-                 style="background: linear-gradient(135deg, #685aff, #9ccfff)">
-          <p class="small text-uppercase fw-medium mb-1" style="opacity:.7">
-            Ingresos del día
-          </p>
-          <p class="display-5 fw-black mb-0">
-            {{ store.totalIngresos }}
-          </p>
+        <!-- GRÁFICA VENTAS SEMANA -->
+        <article class="dark-card rounded-4 p-4">
+          <h3 class="fw-black fs-6 mb-3" style="color: #fff">Actividad últimos 7 días</h3>
+          <div v-if="!store.ventasSemana?.labels?.length" class="chart-empty">
+            <font-awesome-icon icon="chart-bar" style="font-size: 2rem; color: rgba(255,255,255,0.1)" />
+            <p class="small mb-0 mt-2" style="color: rgba(255,255,255,0.25)">Sin datos de ventas</p>
+          </div>
+          <div v-else style="height: 220px; position: relative">
+            <Bar :data="chartVentas" :options="chartOptions" />
+          </div>
         </article>
 
       </section>
@@ -92,7 +102,26 @@
       <!-- RIGHT -->
       <aside class="col-12 col-xl-4 d-flex flex-column gap-3">
 
-        <!-- VENTAS -->
+        <!-- INGRESOS -->
+        <article class="rounded-4 p-4 text-white"
+                 style="background: linear-gradient(135deg, #685aff, #9ccfff)">
+          <p class="small text-uppercase fw-medium mb-1" style="opacity:.7">Ingresos del día</p>
+          <p class="display-5 fw-black mb-0">{{ store.totalIngresos }}</p>
+        </article>
+
+        <!-- GRÁFICA CONSOLAS TOP -->
+        <article class="dark-card rounded-4 p-4">
+          <h3 class="fw-black fs-6 mb-3" style="color: #fff">Consolas más rentadas</h3>
+          <div v-if="!store.consolasTop?.labels?.length" class="chart-empty">
+            <font-awesome-icon icon="gamepad" style="font-size: 2rem; color: rgba(255,255,255,0.1)" />
+            <p class="small mb-0 mt-2" style="color: rgba(255,255,255,0.25)">Sin datos</p>
+          </div>
+          <div v-else style="height: 200px; position: relative">
+            <Doughnut :data="chartConsolas" :options="chartOptionsDoughnut" />
+          </div>
+        </article>
+
+        <!-- ÚLTIMAS VENTAS -->
         <article class="dark-card rounded-4 overflow-hidden">
           <header class="px-4 py-3" style="border-bottom: 1px solid rgba(255,255,255,0.07)">
             <h3 class="fw-black fs-6 mb-0" style="color: #fff">Últimas ventas</h3>
@@ -105,9 +134,7 @@
                 <p class="mb-0 fw-semibold small" style="color: #fff">{{ venta.producto }}</p>
                 <span class="small" style="color: rgba(255,255,255,0.35)">x{{ venta.cantidad }}</span>
               </div>
-              <span class="fw-bold small" style="color: #9ccfff">
-                ${{ venta.total }}
-              </span>
+              <span class="fw-bold small" style="color: #9ccfff">${{ venta.total }}</span>
             </li>
             <li v-if="store.ultimasVentas.length === 0" class="px-4 py-4 text-center small"
                 style="color: rgba(255,255,255,0.25)">Sin ventas recientes</li>
@@ -119,22 +146,15 @@
                  style="background: linear-gradient(135deg, #685aff, #9ccfff)">
           <div class="p-4">
             <div v-if="weatherLoading" class="text-center py-2 small">
-              <span class="spinner-border spinner-border-sm me-2" />
-              Cargando clima...
+              <span class="spinner-border spinner-border-sm me-2" />Cargando clima...
             </div>
-            <div v-else-if="weatherError" class="text-center small opacity-75">
-              No se pudo obtener el clima
-            </div>
+            <div v-else-if="weatherError" class="text-center small opacity-75">No se pudo obtener el clima</div>
             <div v-else-if="weather">
               <div class="d-flex justify-content-between align-items-center">
                 <div>
                   <p class="small mb-0 opacity-75">{{ weather.name }}</p>
-                  <p class="display-6 fw-black mb-0">
-                    {{ Math.round(weather.main.temp) }}°C
-                  </p>
-                  <p class="small text-capitalize opacity-75 mb-0">
-                    {{ weather.weather[0].description }}
-                  </p>
+                  <p class="display-6 fw-black mb-0">{{ Math.round(weather.main.temp) }}°C</p>
+                  <p class="small text-capitalize opacity-75 mb-0">{{ weather.weather[0].description }}</p>
                 </div>
                 <img :src="`https://openweathermap.org/img/wn/${weather.weather[0].icon}@2x.png`" width="64" />
               </div>
@@ -147,25 +167,19 @@
           <p class="fw-bold small text-uppercase mb-1" style="color: rgba(255,255,255,0.4); letter-spacing: 0.06em">
             Acciones rápidas
           </p>
-          <button class="btn fw-bold text-white"
-                  style="background: #685aff; border: none"
+          <button class="btn fw-bold text-white" style="background: #685aff; border: none"
                   @click="$router.push('/consolas')">
-            <font-awesome-icon icon="gamepad" class="me-2" />
-            Nueva renta
+            <font-awesome-icon icon="gamepad" class="me-2" />Nueva renta
           </button>
           <button class="btn fw-bold"
                   style="background: rgba(156,207,255,0.12); color: #9ccfff; border: 1px solid rgba(156,207,255,0.25)"
                   @click="abrirPOS">
-            <font-awesome-icon icon="cash-register" class="me-2" />
-            Abrir POS
+            <font-awesome-icon icon="cash-register" class="me-2" />Abrir POS
           </button>
         </nav>
 
       </aside>
     </div>
-
-    <!-- MODAL POS -->
-    <PosModal v-if="pos.modalAbierto" />
 
   </div>
 </template>
@@ -173,28 +187,100 @@
 <script>
 import { useDashboardStore } from '../stores/dashboardStore'
 import { usePosStore } from '../../pos/stores/posStoreSimple'
-import PosModal from '../../pos/components/posSimple.vue'
-import { computed } from 'vue'
+import { computed, ref, onMounted, onUnmounted } from 'vue'
+import { Bar, Doughnut } from 'vue-chartjs'
+import {
+  Chart as ChartJS,
+  CategoryScale, LinearScale, BarElement,
+  ArcElement, Tooltip, Legend, Title,
+} from 'chart.js'
+
+ChartJS.register(CategoryScale, LinearScale, BarElement, ArcElement, Tooltip, Legend, Title)
 
 export default {
   name: 'DashboardView',
-  components: { PosModal },
+  components: { Bar, Doughnut },
+
   setup() {
     const store = useDashboardStore()
-    const pos = usePosStore()
+    const pos   = usePosStore()
+    const tick  = ref(0)
+    let tickInterval = null
+
+    onMounted(() => {
+      store.cargarDashboard()
+      tickInterval = setInterval(() => { tick.value++ }, 1000)
+    })
+    onUnmounted(() => clearInterval(tickInterval))
 
     const stats = computed(() => [
-      { label: 'Consolas activas',    value: store.stats.consolasActivas,   color: '#685aff' },
-      { label: 'Rentas hoy',          value: store.stats.rentasHoy,          color: '#6dffaa' },
-      { label: 'Clientes hoy',        value: store.stats.clientesHoy,        color: '#9ccfff' },
-      { label: 'Productos vendidos',  value: store.stats.productosVendidos,  color: '#f0ffc3' },
+      { label: 'Consolas activas',   value: store.stats.consolasActivas,  color: '#685aff' },
+      { label: 'Rentas hoy',         value: store.stats.rentasHoy,         color: '#6dffaa' },
+      { label: 'Clientes hoy',       value: store.stats.clientesHoy,       color: '#9ccfff' },
+      { label: 'Productos vendidos', value: store.stats.productosVendidos, color: '#f0ffc3' },
     ])
 
-    const abrirPOS = () => {
-      pos.abrirVenta({ id: 1, nombre: 'Caja Principal', precioPorHora: 50 })
+    // Los endpoints devuelven { labels, datasets, detalle } en formato Chart.js
+    // Solo aplicamos colores encima
+    const DS_COLORS = ['#685aff', '#6dffaa', '#9ccfff', '#f0ffc3', '#ff6b6b']
+
+    const chartVentas = computed(() => {
+      const raw = store.ventasSemana
+      if (!raw?.labels) return { labels: [], datasets: [] }
+      return {
+        labels: raw.labels,
+        datasets: (raw.datasets ?? []).map((ds, i) => ({
+          ...ds,
+          backgroundColor: DS_COLORS[i % DS_COLORS.length] + '55',
+          borderColor: DS_COLORS[i % DS_COLORS.length],
+          borderWidth: 2,
+          borderRadius: 6,
+        })),
+      }
+    })
+
+    const DONUT_COLORS = ['#685aff','#6dffaa','#9ccfff','#f0ffc3','#ff6b6b','#f59e0b','#06b6d4']
+    const chartConsolas = computed(() => {
+      const raw = store.consolasTop
+      if (!raw?.labels) return { labels: [], datasets: [] }
+      return {
+        labels: raw.labels,
+        datasets: [{
+          ...(raw.datasets?.[0] ?? {}),
+          backgroundColor: raw.labels.map((_, i) => DONUT_COLORS[i % DONUT_COLORS.length]),
+          borderWidth: 0,
+          hoverOffset: 6,
+        }],
+      }
+    })
+
+    const chartOptions = {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: (ctx) => ` $${ctx.parsed.y}` } },
+      },
+      scales: {
+        x: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: 'rgba(255,255,255,0.5)', font: { size: 11 } } },
+        y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: 'rgba(255,255,255,0.5)', font: { size: 11 } } },
+      },
     }
 
-    return { store, pos, stats, abrirPOS }
+    const chartOptionsDoughnut = {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'bottom', labels: { color: 'rgba(255,255,255,0.6)', font: { size: 11 }, boxWidth: 12, padding: 12 } },
+      },
+      cutout: '62%',
+    }
+
+    return {
+      store, pos, stats, tick,
+      chartVentas, chartConsolas, chartOptions, chartOptionsDoughnut,
+      abrirPOS: () => pos.abrirVenta(),
+    }
   },
 
   data() {
@@ -214,14 +300,40 @@ export default {
   },
 
   mounted() {
-    this.store.cargarDashboard()
     this.obtenerClima()
   },
 
   methods: {
+    tiempoTranscurrido(renta) {
+      void this.tick
+      // el backend puede traer el ISO en inicioISO, fechaInicio o inicio
+      const raw = renta.inicioISO ?? renta.fechaInicio ?? renta.inicio
+      if (!raw) return '--:--'
+      const ts = new Date(raw).getTime()
+      if (isNaN(ts)) return '--:--'
+      const elapsed = Math.max(0, Date.now() - ts)
+      const hrs  = Math.floor(elapsed / 3_600_000)
+      const mins = Math.floor((elapsed % 3_600_000) / 60_000)
+      const secs = Math.floor((elapsed % 60_000) / 1000)
+      return `${String(hrs).padStart(2,'0')}:${String(mins).padStart(2,'0')}:${String(secs).padStart(2,'0')}`
+    },
+
+    timerClase(renta) {
+      const raw = renta.inicioISO ?? renta.fechaInicio ?? renta.inicio
+      if (!raw || !renta.duracionHoras) return ''
+      const ts = new Date(raw).getTime()
+      if (isNaN(ts)) return ''
+      const elapsed = Date.now() - ts
+      const total   = renta.duracionHoras * 3_600_000
+      const pct = elapsed / total
+      if (pct >= 1)    return 'timer-done'
+      if (pct >= 0.85) return 'timer-warn'
+      return ''
+    },
+
     async obtenerClima() {
       this.weatherLoading = true
-      this.weatherError = false
+      this.weatherError   = false
       try {
         const pos = await new Promise((res, rej) =>
           navigator.geolocation.getCurrentPosition(res, rej)
@@ -253,6 +365,74 @@ export default {
   transition: transform 0.2s;
 }
 .stat-card:hover { transform: translateY(-2px); }
-.table-row-dark { border-color: rgba(255,255,255,0.05) !important; }
-.table-row-dark td { border-color: rgba(255,255,255,0.05) !important; padding: 0.75rem 0; }
+
+.rentas-table {
+  --bs-table-bg: transparent;
+  --bs-table-color: #fff;
+  --bs-table-border-color: rgba(255,255,255,0.05);
+  --bs-table-accent-bg: transparent;
+  --bs-table-bg-state: transparent;
+  --bs-table-bg-type: transparent;
+  --bs-table-hover-bg: transparent;
+  --bs-table-hover-color: #fff;
+}
+.dash-th {
+  padding: 0.75rem 1rem;
+  font-size: 0.7rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.07em;
+  color: rgba(255,255,255,0.5);
+  background: rgba(104,90,255,0.08) !important;
+  border: none !important;
+  border-bottom: 1px solid rgba(104,90,255,0.2) !important;
+  white-space: nowrap;
+}
+.dash-td {
+  padding: 0.8rem 1rem;
+  border-color: rgba(255,255,255,0.04) !important;
+  white-space: nowrap;
+}
+.dash-row { transition: background 0.15s; }
+.dash-row:hover {
+  background: rgba(104,90,255,0.07) !important;
+  box-shadow: inset 3px 0 0 #685aff;
+}
+
+/* Timer badge */
+.timer-badge {
+  font-family: 'Courier New', monospace;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #6dffaa;
+  background: rgba(109,255,170,0.08);
+  border: 1px solid rgba(109,255,170,0.2);
+  border-radius: 0.4rem;
+  padding: 0.15rem 0.5rem;
+}
+.timer-badge.timer-warn {
+  color: #f0ffc3;
+  background: rgba(240,255,195,0.08);
+  border-color: rgba(240,255,195,0.2);
+}
+.timer-badge.timer-done {
+  color: #ff6b6b;
+  background: rgba(255,107,107,0.08);
+  border-color: rgba(255,107,107,0.2);
+  animation: blink-red 1s ease-in-out infinite;
+}
+@keyframes blink-red { 0%,100% { opacity:1 } 50% { opacity:0.4 } }
+
+.badge-activas {
+  padding: 0.2rem 0.65rem;
+  background: rgba(109,255,170,0.1);
+  border: 1px solid rgba(109,255,170,0.25);
+  border-radius: 2rem;
+  font-size: 0.72rem; font-weight: 600;
+  color: #6dffaa;
+}
+
+/* Chart empty state */
+.chart-empty {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  height: 140px;
+}
 </style>

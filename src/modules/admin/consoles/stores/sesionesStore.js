@@ -8,6 +8,8 @@ export const useSesionesStore = defineStore(
       activas: [],
       loading: false,
       refreshInterval: null,
+      historial: [],
+      loadingHistorial: false,
     }),
 
     actions: {
@@ -171,6 +173,21 @@ export const useSesionesStore = defineStore(
         return (
           (restante / total) * 100
         ).toFixed(0)
+      },
+
+      // ─────────────────────────────
+      // HISTORIAL COMPLETO
+      // ─────────────────────────────
+      async fetchHistorial() {
+        try {
+          this.loadingHistorial = true
+          const { data } = await api.get('/sesiones')
+          this.historial = data
+        } catch (error) {
+          console.error(error)
+        } finally {
+          this.loadingHistorial = false
+        }
       },
 
       // ─────────────────────────────

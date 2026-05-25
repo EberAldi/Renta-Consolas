@@ -29,6 +29,7 @@
           </button>
         </nav>
         <button
+          v-if="isAdmin"
           class="btn btn-sm fw-bold text-white rounded-3 d-flex align-items-center gap-2"
           style="background-color: #685aff"
           @click="store.abrirModal()"
@@ -43,23 +44,18 @@
 
       <!-- Tabla -->
       <section class="col-12 col-xl-9">
-        <div class="rounded-4 overflow-hidden" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07)">
+        <div class="tabla-section">
           <div class="table-responsive">
             <table class="table align-middle mb-0">
               <thead>
-                <tr style="border-bottom: 1px solid rgba(255,255,255,0.07)">
-                  <th class="px-4 py-3 small fw-bold border-0"
-                      style="background: rgba(255,255,255,0.02); color: rgba(255,255,255,0.4)">Producto</th>
-                  <th class="px-3 py-3 small fw-bold border-0"
-                      style="background: rgba(255,255,255,0.02); color: rgba(255,255,255,0.4)">Categoría</th>
-                  <th class="px-3 py-3 small fw-bold border-0"
-                      style="background: rgba(255,255,255,0.02); color: rgba(255,255,255,0.4)">Precio</th>
-                  <th class="px-3 py-3 small fw-bold border-0"
-                      style="background: rgba(255,255,255,0.02); color: rgba(255,255,255,0.4)">Stock</th>
-                  <th class="px-3 py-3 small fw-bold border-0"
-                      style="background: rgba(255,255,255,0.02); color: rgba(255,255,255,0.4)">Estado</th>
-                  <th class="px-4 py-3 small fw-bold border-0 text-end"
-                      style="background: rgba(255,255,255,0.02); color: rgba(255,255,255,0.4)">Acciones</th>
+                <tr>
+                  <th class="th-cell">Producto</th>
+                  <th class="th-cell">Categoría</th>
+                  <th class="th-cell">Precio</th>
+                  <th class="th-cell">Stock</th>
+                  <th class="th-cell">Estado</th>
+                  <th class="th-cell">Puntos</th>
+                  <th class="th-cell text-end">Acciones</th>
                 </tr>
               </thead>
 
@@ -120,28 +116,47 @@
                     </span>
                   </td>
 
+                  <!-- Puntos -->
+                  <td class="px-3 py-3">
+                    <span v-if="producto.disponibleConPuntos" class="badge rounded-pill fw-semibold"
+                          style="background: rgba(240,255,195,0.12); color: #f0ffc3">
+                      {{ producto.costoEnPuntos }} pts
+                    </span>
+                    <span v-else class="small" style="color: rgba(255,255,255,0.2)">—</span>
+                  </td>
+
                   <!-- Acciones -->
                   <td class="px-4 py-3 text-end">
-                    <button
-                      class="btn btn-sm rounded-3 fw-semibold"
-                      style="background: rgba(255,107,107,0.1); color: #ff6b6b; border: 1px solid rgba(255,107,107,0.2)"
-                      @click="store.eliminarProducto(producto.id)"
-                    >
-                      <font-awesome-icon icon="trash" />
-                    </button>
+                    <div v-if="isAdmin" class="d-flex gap-2 justify-content-end">
+                      <button
+                        class="btn btn-sm rounded-3 fw-semibold"
+                        style="background: rgba(104,90,255,0.1); color: #9ccfff; border: 1px solid rgba(104,90,255,0.25)"
+                        @click="store.abrirModalEditar(producto)"
+                      >
+                        <font-awesome-icon icon="pen" />
+                      </button>
+                      <button
+                        class="btn btn-sm rounded-3 fw-semibold"
+                        style="background: rgba(255,107,107,0.1); color: #ff6b6b; border: 1px solid rgba(255,107,107,0.2)"
+                        @click="store.eliminarProducto(producto.id)"
+                      >
+                        <font-awesome-icon icon="trash" />
+                      </button>
+                    </div>
+                    <span v-else class="small" style="color: rgba(255,255,255,0.2)">—</span>
                   </td>
                 </tr>
 
                 <!-- Empty -->
                 <tr v-if="store.productosFiltrados.length === 0">
-                  <td colspan="6" class="text-center p-5">
-                    <div class="mx-auto mb-3 rounded-circle d-flex align-items-center justify-content-center"
-                         style="width: 60px; height: 60px; background: rgba(104,90,255,0.12)">
-                      <font-awesome-icon icon="box-open" style="color: #685aff; font-size: 1.5rem" />
+                  <td colspan="7">
+                    <div class="empty-state-prod">
+                      <div class="empty-icon-prod">
+                        <font-awesome-icon icon="box-open" />
+                      </div>
+                      <p class="fw-bold mb-1" style="color: rgba(255,255,255,0.5); font-size: 0.95rem">Sin productos</p>
+                      <p class="mb-0" style="color: rgba(255,255,255,0.25); font-size: 0.8rem">Agrega el primer producto con el botón de arriba</p>
                     </div>
-                    <p class="fw-semibold mb-1" style="color: rgba(255,255,255,0.4)">
-                      No hay productos registrados
-                    </p>
                   </td>
                 </tr>
               </tbody>
@@ -185,17 +200,20 @@
 </template>
 
 <script>
-import { onMounted } from 'vue'
+import { onMounted, computed } from 'vue'
 import { useProductsStore } from '../store/productosStore'
+import { useAuthStore } from '../../login/store/authStore'
 import modalProducts from '../components/productosModal.vue'
 
 export default {
   name: 'ProductosView',
   components: { modalProducts },
   setup() {
-    const store = useProductsStore()
+    const store    = useProductsStore()
+    const auth     = useAuthStore()
+    const isAdmin  = computed(() => auth.user?.role === 'admin')
     onMounted(() => store.fetchProductos())
-    return { store }
+    return { store, isAdmin }
   },
   data() {
     return {
@@ -229,14 +247,68 @@ export default {
 </script>
 
 <style scoped>
-.fila-producto {
-  border-color: rgba(255,255,255,0.05) !important;
-  transition: background 0.15s;
+/* Table container */
+.tabla-section {
+  background: rgba(255,255,255,0.025);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 1rem;
+  overflow: hidden;
 }
-.fila-producto td { border-color: rgba(255,255,255,0.05) !important; }
-.fila-producto:hover { background: rgba(104,90,255,0.05); }
+/* Override Bootstrap white table background */
+.tabla-section table {
+  --bs-table-bg: transparent;
+  --bs-table-color: #fff;
+  --bs-table-border-color: rgba(255,255,255,0.05);
+  --bs-table-accent-bg: transparent;
+  --bs-table-bg-state: transparent;
+  --bs-table-bg-type: transparent;
+  --bs-table-hover-bg: transparent;
+  --bs-table-hover-color: #fff;
+}
+
+/* Headers */
+.th-cell {
+  padding: 0.8rem 1rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: rgba(255,255,255,0.55);
+  background: rgba(104,90,255,0.08) !important;
+  border: none !important;
+  border-bottom: 1px solid rgba(104,90,255,0.2) !important;
+  white-space: nowrap;
+}
+
+/* Rows */
+.fila-producto {
+  transition: background 0.15s, box-shadow 0.15s;
+}
+.fila-producto td {
+  padding: 0.9rem 1rem;
+  border-color: rgba(255,255,255,0.04) !important;
+}
+.fila-producto:hover {
+  background: rgba(104,90,255,0.07) !important;
+  box-shadow: inset 3px 0 0 #685aff;
+}
+
+/* Empty state */
+.empty-state-prod {
+  display: flex; flex-direction: column; align-items: center;
+  padding: 3.5rem 1rem; text-align: center;
+}
+.empty-icon-prod {
+  width: 64px; height: 64px; border-radius: 1rem;
+  background: rgba(104,90,255,0.1);
+  border: 1px solid rgba(104,90,255,0.2);
+  display: flex; align-items: center; justify-content: center;
+  color: #685aff; font-size: 1.5rem;
+  margin-bottom: 1rem;
+}
+
 .skeleton {
-  background: linear-gradient(90deg, rgba(255,255,255,0.06) 25%, rgba(255,255,255,0.1) 50%, rgba(255,255,255,0.06) 75%);
+  background: linear-gradient(90deg, rgba(255,255,255,0.04) 25%, rgba(255,255,255,0.08) 50%, rgba(255,255,255,0.04) 75%);
   background-size: 200% 100%;
   animation: shimmer 1.4s infinite;
 }

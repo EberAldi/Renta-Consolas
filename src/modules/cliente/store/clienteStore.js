@@ -13,6 +13,7 @@ export const useClienteStore = defineStore('cliente', {
     puntos: 0,
     historialPuntos: [],
     consolas: [],
+    productosCanjeables: [],
   }),
 
   getters: {
@@ -111,8 +112,8 @@ export const useClienteStore = defineStore('cliente', {
       try {
         const clienteId = this.user?.id
         if (!clienteId) return
-        const { data } = await api.get(`clientes/${clienteId}/historial`)
-        this.reservaciones = data.sesiones ?? data ?? []
+        const { data } = await api.get(`clientes/${clienteId}/reservaciones`)
+        this.reservaciones = Array.isArray(data) ? data : []
       } catch (error) {
         console.error(error)
       }
@@ -121,11 +122,8 @@ export const useClienteStore = defineStore('cliente', {
     async createReserva(payload) {
       try {
         this.isLoading = true
-        const { data } = await api.post('reservaciones', {
-          ...payload,
-          clienteId: this.user?.id,
-        })
-        this.reservaciones.unshift(data)
+        await api.post('reservaciones', { ...payload, clienteId: this.user?.id })
+        await this.fetchReservaciones()
         Swal.fire({
           icon: 'success',
           title: '¡Reserva creada!',
@@ -152,11 +150,18 @@ export const useClienteStore = defineStore('cliente', {
     async cancelarReserva(id) {
       try {
         await api.patch(`reservaciones/${id}/cancelar`)
-        const r = this.reservaciones.find((r) => r.id === id)
-        if (r) r.estado = 'cancelada'
+        await this.fetchReservaciones()
+        Swal.fire({
+          icon: 'success',
+          title: 'Reserva cancelada',
+          text: 'Tu reserva ha sido cancelada correctamente',
+          ...SWAL_DARK,
+          timer: 1800,
+          showConfirmButton: false,
+        })
       } catch (error) {
         console.error(error)
-        Swal.fire({ icon: 'error', title: 'Error', text: 'No se pudo cancelar', ...SWAL_DARK })
+        Swal.fire({ icon: 'error', title: 'Error', text: 'No se pudo cancelar la reserva', ...SWAL_DARK })
       }
     },
 
@@ -164,9 +169,14 @@ export const useClienteStore = defineStore('cliente', {
       try {
         const clienteId = this.user?.id
         if (!clienteId) return
-        const { data } = await api.get(`clientes/${clienteId}/historial`)
+        const { data } = await api.get(`clientes/${clienteId}/puntos`, { params: { limit: 20 } })
         this.puntos = data.puntosActuales ?? 0
-        this.historialPuntos = data.sesiones ?? []
+        this.historialPuntos = (data.movimientos ?? []).map((m) => ({
+          concepto: m.descripcion,
+          fecha:    m.creadoEn,
+          puntos:   m.puntos,
+          tipo:     m.tipo,
+        }))
       } catch (error) {
         console.error(error)
       }
@@ -178,6 +188,38 @@ export const useClienteStore = defineStore('cliente', {
         this.consolas = data
       } catch (error) {
         console.error(error)
+      }
+    },
+
+    async fetchProductosCanjeables() {
+      try {
+        const { data } = await api.get('productos')
+        this.productosCanjeables = data.filter((p) => p.disponibleConPuntos && p.stock > 0)
+      } catch (error) {
+        console.error(error)
+      }
+    },
+
+    async canjearProducto(productoId) {
+      try {
+        const clienteId = this.user?.id
+        if (!clienteId) return null
+        const { data } = await api.post('ventas/puntos', {
+          clienteId,
+          items: [{ productoId, cantidad: 1 }],
+        })
+        await this.fetchPuntos()
+        await this.fetchProductosCanjeables()
+        return data
+      } catch (error) {
+        console.error(error)
+        Swal.fire({
+          icon: 'error',
+          title: 'No se pudo canjear',
+          text: error?.response?.data?.message ?? 'Puntos insuficientes o producto sin stock',
+          ...SWAL_DARK,
+        })
+        return null
       }
     },
   },

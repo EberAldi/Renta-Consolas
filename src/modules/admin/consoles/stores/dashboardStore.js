@@ -11,11 +11,10 @@ export const useDashboardStore = defineStore('dashboard', {
     },
 
     ingresosDelDia: 0,
-
     rentasActivas: [],
-
     ultimasVentas: [],
-
+    ventasSemana: [],
+    consolasTop: [],
     loading: false,
   }),
 
@@ -42,13 +41,20 @@ export const useDashboardStore = defineStore('dashboard', {
           api.get('/dashboard/ultimas-ventas'),
         ])
 
-        this.stats = stats.data
-
-        this.rentasActivas = rentas.data
-
+        this.stats          = stats.data
+        this.rentasActivas  = rentas.data
         this.ingresosDelDia = ingresos.data.total
+        this.ultimasVentas  = ventas.data
 
-        this.ultimasVentas = ventas.data
+        // Gráficas — endpoints opcionales
+        try {
+          const [semana, top] = await Promise.all([
+            api.get('/dashboard/ventas-semana'),
+            api.get('/dashboard/consolas-top'),
+          ])
+          this.ventasSemana = semana.data
+          this.consolasTop  = top.data
+        } catch { /* si el backend aún no los tiene, no rompemos */ }
 
       } catch (error) {
         console.error('Error dashboard:', error)

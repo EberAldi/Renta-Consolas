@@ -30,7 +30,7 @@
         <!-- Sección general -->
         <p v-if="sidebarOpen" class="nav-section-label">General</p>
         <router-link
-          v-for="item in menuGeneral"
+          v-for="item in menuGeneralFiltrado"
           :key="item.to"
           :to="item.to"
           class="nav-item-link d-flex align-items-center gap-3 px-3 py-2 rounded-3 text-decoration-none position-relative nav-group"
@@ -158,14 +158,19 @@
       </main>
     </div>
   </div>
+
+  <PosModal />
 </template>
 
 <script>
 import { useAuthStore } from '@/modules/login/store/authStore'
+import PosModal from '@/modules/admin/pos/components/posSimple.vue'
 
 export default {
+  components: { PosModal },
   setup() {
     const authStore = useAuthStore()
+    authStore.init()
     return { authStore }
   },
   data() {
@@ -173,15 +178,18 @@ export default {
       sidebarOpen: true,
       currentTime: '',
       menuGeneral: [
-        { to: '/dashboard',  icon: 'chart-bar',   label: 'Dashboard' },
-        { to: '/consolas',   icon: 'gamepad',      label: 'Consolas' },
-        { to: '/games',      icon: 'compact-disc', label: 'Juegos' },
-        { to: '/productos',  icon: 'hamburger',    label: 'Productos' },
-        { to: '/sesiones',   icon: 'stopwatch',    label: 'Sesiones' },
+        { to: '/dashboard',  icon: 'chart-bar',   label: 'Dashboard',  roles: ['admin','empleado'] },
+        { to: '/consolas',   icon: 'gamepad',      label: 'Consolas',   roles: ['admin','empleado'] },
+        { to: '/sesiones',   icon: 'stopwatch',    label: 'Sesiones',   roles: ['admin','empleado'] },
+        { to: '/canjes',     icon: 'qrcode',       label: 'Canjear QR', roles: ['admin','empleado'] },
+        { to: '/productos',  icon: 'hamburger',    label: 'Productos',  roles: ['admin','empleado'] },
+        { to: '/games',      icon: 'compact-disc', label: 'Juegos',     roles: ['admin'] },
       ],
       menuAdmin: [
+        { to: '/sesiones/historial',     icon: 'history',        label: 'Historial sesiones' },
         { to: '/reportes/ventas',        icon: 'file-alt',       label: 'Ventas' },
         { to: '/reportes/reservaciones', icon: 'calendar-check', label: 'Reservaciones' },
+        { to: '/reportes/usuarios',      icon: 'medal',          label: 'Usuarios / Puntos' },
         { to: '/usuarios',               icon: 'users',          label: 'Usuarios' },
       ],
     }
@@ -192,6 +200,10 @@ export default {
     },
     roleBadge() {
       return this.authStore.user?.role === 'admin' ? 'Administrador' : 'Empleado'
+    },
+    menuGeneralFiltrado() {
+      const role = this.authStore.user?.role ?? 'empleado'
+      return this.menuGeneral.filter((item) => !item.roles || item.roles.includes(role))
     },
   },
   mounted() {

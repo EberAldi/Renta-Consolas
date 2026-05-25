@@ -234,15 +234,14 @@ export default {
     },
 
     async verificarEstado() {
-      if (!this.qrData?.order_id && !this.qrData?.external_reference) return
+      if (!this.qrData?.pagoId) return
       this.verificando = true
 
       try {
-        // ⬇️ Ajusta el endpoint de verificación al de tu backend
-        const { data } = await api.get(`pagos/estado/${this.qrData.order_id ?? this.form.externalReference}`)
-        this.estado = data.status // 'pendiente' | 'aprobado' | 'rechazado'
+        const { data } = await api.get(`pagos/${this.qrData.pagoId}`)
+        this.estado = data.estado === 'completado' ? 'aprobado' : 'pendiente'
 
-        if (this.estado === 'aprobado' || this.estado === 'rechazado') {
+        if (this.estado === 'aprobado') {
           this.detenerPolling()
         }
       } catch (err) {

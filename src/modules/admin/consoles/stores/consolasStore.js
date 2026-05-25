@@ -7,7 +7,8 @@ export const useConsolasStore = defineStore('consolas', {
     filtroActivo: 'todas',
     consolas: [],
     isLoading: false,
-    modalVisible: false,       // ← controla el modal
+    modalVisible: false,
+    consolaEditar: null,
   }),
 
   getters: {
@@ -39,8 +40,9 @@ export const useConsolasStore = defineStore('consolas', {
       this.filtroActivo = filtro
     },
 
-    abrirModal() { this.modalVisible = true },
-    cerrarModal() { this.modalVisible = false },
+    abrirModal() { this.consolaEditar = null; this.modalVisible = true },
+    abrirModalEditar(consola) { this.consolaEditar = consola; this.modalVisible = true },
+    cerrarModal() { this.modalVisible = false; this.consolaEditar = null },
 
     async fetchConsolas() {
       try {
@@ -87,6 +89,26 @@ async crearConsola(payload, controles = []) {
     this.isLoading = false
   }
 },
+
+    async editarConsola(id, payload) {
+      try {
+        this.isLoading = true
+        const { data } = await api.put(`/consolas/${id}`, {
+          nombre:        payload.nombre,
+          marca:         payload.marca,
+          precioPorHora: payload.precioPorHora,
+        })
+        const index = this.consolas.findIndex((c) => c.id === id)
+        if (index !== -1) this.consolas[index] = { ...this.consolas[index], ...data, controles: data.controles?.length ?? this.consolas[index].controles }
+        Swal.fire({ icon: 'success', title: 'Consola actualizada', showConfirmButton: false, timer: 1500 })
+        this.cerrarModal()
+      } catch (error) {
+        console.error(error)
+        Swal.fire({ icon: 'error', title: 'Error', text: 'No se pudo actualizar la consola' })
+      } finally {
+        this.isLoading = false
+      }
+    },
 
     async cambiarEstado(id, estado) {
       try {

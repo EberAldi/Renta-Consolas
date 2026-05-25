@@ -509,7 +509,7 @@ export default {
       ],
 
       stats: [
-        { value: '+500', label: 'Videojuegos' },
+        { value: '+30', label: 'Videojuegos' },
         { value: '6',    label: 'Consolas' },
         { value: '+1K',  label: 'Clientes' },
         { value: '4.9★', label: 'Calificación' },
@@ -565,7 +565,7 @@ export default {
       ],
 
       ventajas: [
-        { icon: 'compact-disc',  title: 'Amplio catálogo',        desc: 'Más de 500 títulos en todos los géneros y plataformas.' },
+        { icon: 'compact-disc',  title: 'Amplio catálogo',        desc: 'Más de 50 títulos en todos los géneros y plataformas.' },
         { icon: 'gamepad',       title: 'Multi-consola',          desc: 'Compatible con PS5, Xbox, Switch, PC, PS4 y Xbox One.' },
         { icon: 'bolt',          title: 'Reservas express',       desc: 'Proceso de renta en menos de 2 minutos desde tu celular.' },
         { icon: 'tag',           title: 'Precios accesibles',     desc: 'Desde $30 MXN por hora. Las mejores tarifas del mercado.' },

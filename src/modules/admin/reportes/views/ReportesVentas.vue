@@ -52,66 +52,81 @@
     </div>
 
     <!-- Table -->
-    <section class="rounded-4 overflow-hidden"
-             style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07)">
+    <section class="tabla-section">
       <div class="table-responsive">
         <table class="table align-middle mb-0">
           <thead>
-            <tr style="border-bottom: 1px solid rgba(255,255,255,0.07)">
+            <tr>
               <th class="th-cell">#</th>
               <th class="th-cell">Empleado</th>
+              <th class="th-cell">Productos</th>
               <th class="th-cell">Sesión</th>
-              <th class="th-cell">Método pago</th>
-              <th class="th-cell">Items</th>
+              <th class="th-cell">Pago sesión</th>
+              <th class="th-cell">Descuento</th>
               <th class="th-cell">Total</th>
-              <th class="th-cell">Fecha</th>
+              <th class="th-cell d-none d-lg-table-cell">Fecha</th>
             </tr>
           </thead>
 
           <tbody v-if="store.loadingVentas">
             <tr v-for="n in 6" :key="n">
-              <td colspan="7" class="p-4">
-                <div class="skeleton" style="height: 16px; border-radius: 6px" />
+              <td colspan="8" class="px-4 py-3">
+                <div class="skeleton" style="height: 14px; border-radius: 6px" />
               </td>
             </tr>
           </tbody>
 
           <tbody v-else>
             <tr v-for="venta in store.ventas" :key="venta.id" class="tabla-row">
-              <td class="td-cell font-monospace" style="color: rgba(255,255,255,0.35); font-size: 0.75rem">
+              <td class="td-cell font-monospace td-muted" style="font-size: 0.75rem">
                 #{{ venta.id }}
               </td>
               <td class="td-cell">
-                <span class="fw-semibold" style="color: #fff">
-                  {{ venta.empleado?.nombre ?? venta.empleadoId ?? '—' }}
+                <span class="fw-semibold td-primary">
+                  {{ venta.empleado?.name ?? venta.empleadoId ?? '—' }}
                 </span>
               </td>
-              <td class="td-cell" style="color: rgba(255,255,255,0.5)">
+              <td class="td-cell" style="max-width: 200px">
+                <div class="d-flex flex-column gap-1">
+                  <span
+                    v-for="d in venta.detalles" :key="d.id"
+                    class="producto-pill"
+                  >
+                    {{ d.producto?.nombre ?? '—' }}
+                    <span class="td-muted">×{{ d.cantidad }}</span>
+                  </span>
+                  <span v-if="!venta.detalles?.length" class="td-muted" style="font-size: 0.8rem">—</span>
+                </div>
+              </td>
+              <td class="td-cell td-secondary">
                 {{ venta.sesionId ? `#${venta.sesionId}` : '—' }}
               </td>
               <td class="td-cell">
-                <span class="badge fw-semibold px-3 py-2" :style="badgeMetodo(venta.metodoPago)">
-                  {{ labelMetodo(venta.metodoPago) }}
+                <span v-if="venta.sesion?.pagoEstado" class="badge fw-semibold px-3 py-2" :style="badgeMetodo(venta.sesion.pagoEstado)">
+                  {{ labelMetodo(venta.sesion.pagoEstado) }}
                 </span>
+                <span v-else class="td-muted" style="font-size: 0.8rem">—</span>
               </td>
-              <td class="td-cell" style="color: rgba(255,255,255,0.6)">
-                {{ venta.items?.length ?? 0 }} ítem{{ (venta.items?.length ?? 0) !== 1 ? 's' : '' }}
+              <td class="td-cell td-secondary">
+                ${{ Number(venta.descuento ?? 0).toFixed(2) }}
               </td>
-              <td class="td-cell fw-black" style="color: #6dffaa">
+              <td class="td-cell fw-black td-green">
                 ${{ Number(venta.total ?? 0).toFixed(2) }}
               </td>
-              <td class="td-cell" style="color: rgba(255,255,255,0.4); font-size: 0.8rem">
-                {{ formatFecha(venta.createdAt ?? venta.fecha) }}
+              <td class="td-cell td-muted d-none d-lg-table-cell" style="font-size: 0.8rem">
+                {{ formatFecha(venta.creadoEn) }}
               </td>
             </tr>
 
             <tr v-if="store.ventas.length === 0">
-              <td colspan="7" class="text-center p-5">
-                <div class="mx-auto mb-3 rounded-circle d-flex align-items-center justify-content-center"
-                     style="width: 60px; height: 60px; background: rgba(104,90,255,0.1)">
-                  <font-awesome-icon icon="file-alt" style="color: #685aff; font-size: 1.4rem" />
+              <td colspan="8">
+                <div class="empty-state">
+                  <div class="empty-icon-wrap">
+                    <font-awesome-icon icon="file-alt" />
+                  </div>
+                  <p class="empty-title">Sin ventas registradas</p>
+                  <p class="empty-sub">Aún no hay transacciones en el sistema</p>
                 </div>
-                <p class="fw-semibold mb-0" style="color: rgba(255,255,255,0.35)">No hay ventas registradas</p>
               </td>
             </tr>
           </tbody>
@@ -168,22 +183,94 @@ export default {
 }
 .stat-value { font-size: 1.75rem; font-weight: 900; margin: 0; line-height: 1; }
 
-.th-cell {
-  padding: 0.75rem 1rem; font-size: 0.72rem; font-weight: 700;
-  text-transform: uppercase; letter-spacing: 0.05em;
-  color: rgba(255,255,255,0.4);
-  background: rgba(255,255,255,0.02);
-  border: none;
+/* Table container */
+.tabla-section {
+  background: rgba(255,255,255,0.025);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 1rem;
+  overflow: hidden;
 }
-.td-cell { padding: 0.85rem 1rem; border-color: rgba(255,255,255,0.05) !important; }
-.tabla-row { transition: background 0.15s; }
-.tabla-row:hover { background: rgba(104,90,255,0.05); }
+/* Override Bootstrap white table background */
+.tabla-section table {
+  --bs-table-bg: transparent;
+  --bs-table-color: #fff;
+  --bs-table-border-color: rgba(255,255,255,0.05);
+  --bs-table-accent-bg: transparent;
+  --bs-table-bg-state: transparent;
+  --bs-table-bg-type: transparent;
+  --bs-table-hover-bg: transparent;
+  --bs-table-hover-color: #fff;
+}
 
+/* Headers */
+.th-cell {
+  padding: 0.8rem 1rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: rgba(255,255,255,0.55);
+  background: rgba(104,90,255,0.08);
+  border: none !important;
+  border-bottom: 1px solid rgba(104,90,255,0.2) !important;
+  white-space: nowrap;
+}
+
+/* Cells */
+.td-cell {
+  padding: 0.9rem 1rem;
+  border-color: rgba(255,255,255,0.04) !important;
+  white-space: nowrap;
+}
+.td-primary  { color: #fff; }
+.td-secondary { color: rgba(255,255,255,0.6); }
+.td-muted    { color: rgba(255,255,255,0.35); }
+.td-green    { color: #6dffaa; }
+
+/* Row hover — inset left accent */
+.tabla-row { transition: background 0.15s, box-shadow 0.15s; }
+.tabla-row:hover {
+  background: rgba(104,90,255,0.07) !important;
+  box-shadow: inset 3px 0 0 #685aff;
+}
+
+.producto-pill {
+  display: inline-flex; align-items: center; gap: 0.3rem;
+  padding: 0.15rem 0.5rem;
+  background: rgba(104,90,255,0.1);
+  border: 1px solid rgba(104,90,255,0.2);
+  border-radius: 2rem;
+  font-size: 0.75rem; font-weight: 600; color: #9ccfff;
+  white-space: nowrap;
+}
+
+/* Empty state */
+.empty-state {
+  display: flex; flex-direction: column; align-items: center;
+  padding: 3.5rem 1rem; text-align: center;
+}
+.empty-icon-wrap {
+  width: 64px; height: 64px; border-radius: 1rem;
+  background: rgba(104,90,255,0.1);
+  border: 1px solid rgba(104,90,255,0.2);
+  display: flex; align-items: center; justify-content: center;
+  color: #685aff; font-size: 1.5rem;
+  margin-bottom: 1rem;
+}
+.empty-title {
+  font-size: 0.95rem; font-weight: 700;
+  color: rgba(255,255,255,0.5); margin: 0 0 0.35rem;
+}
+.empty-sub {
+  font-size: 0.8rem; color: rgba(255,255,255,0.25); margin: 0;
+}
+
+/* Skeleton */
 .skeleton {
   background: linear-gradient(90deg,
-    rgba(255,255,255,0.05) 25%,
-    rgba(255,255,255,0.09) 50%,
-    rgba(255,255,255,0.05) 75%);
+    rgba(255,255,255,0.04) 25%,
+    rgba(255,255,255,0.08) 50%,
+    rgba(255,255,255,0.04) 75%);
   background-size: 200% 100%;
   animation: shimmer 1.4s infinite;
 }

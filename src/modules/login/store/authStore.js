@@ -5,11 +5,10 @@ import api from '@/service/api.js'
 function decodeJwt(token) {
   try {
     const payload = JSON.parse(atob(token.split('.')[1]))
-    console.log('[JWT payload]', payload) // temporal: ver qué campos devuelve el backend
     return {
       ...payload,
       id:   payload.id   ?? payload.userId ?? payload.sub,
-      role: payload.role ?? payload.rol   ?? payload.tipo ?? payload.userRole ?? 'empleado',
+      role: payload.role ?? payload.rol    ?? payload.tipo ?? payload.userRole ?? 'empleado',
     }
   } catch {
     return {}
@@ -22,16 +21,18 @@ export const useAuthStore = defineStore('auth', {
   state: () => ({
     user: null,
     isLoading: false,
-    isGoogleLoading: false,
     isAuthenticated: false,
   }),
 
   getters: {
-    getUser: (state) => state.user,
+    getUser:     (state) => state.user,
     getUserRole: (state) => state.user?.role ?? null,
   },
 
   actions: {
+
+    // ─── Empleado ────────────────────────────────────────
+
     init() {
       const token = localStorage.getItem('token')
       if (token) {
@@ -62,58 +63,16 @@ export const useAuthStore = defineStore('auth', {
         localStorage.setItem('token', data.token)
         this.user = decodeJwt(data.token)
         this.isAuthenticated = true
-        Swal.fire({
-          icon: 'success',
-          title: '¡Cuenta creada!',
-          text: 'Bienvenido a Kairo Gaming',
-          ...SWAL_DARK,
-          timer: 2000,
-          showConfirmButton: false,
-        })
+        Swal.fire({ icon: 'success', title: '¡Cuenta creada!', ...SWAL_DARK, timer: 2000, showConfirmButton: false })
         router.push('/dashboard')
       } catch (error) {
         console.error(error)
-        Swal.fire({
-          icon: 'error',
-          title: 'Error al registrarse',
-          text: error?.response?.data?.message ?? 'No se pudo crear la cuenta',
-          ...SWAL_DARK,
-        })
+        Swal.fire({ icon: 'error', title: 'Error al registrarse', text: error?.response?.data?.message ?? 'No se pudo crear la cuenta', ...SWAL_DARK })
       }
     },
 
-    async loginWithGoogle(_router) {
-      try {
-        this.isGoogleLoading = true
-        const { data } = await api.get('auth/google')
-        if (data.url) window.location.href = data.url
-      } catch (error) {
-        console.error(error)
-        Swal.fire({ icon: 'error', title: 'Error', text: 'No se pudo conectar con Google. Intenta de nuevo.', ...SWAL_DARK })
-      } finally {
-        this.isGoogleLoading = false
-      }
-    },
-
-    async handleGoogleCallback(code, router) {
-      try {
-        this.isLoading = true
-        const { data } = await api.post('auth/google/callback', { code })
-        localStorage.setItem('token', data.token)
-        this.user = decodeJwt(data.token)
-        this.isAuthenticated = true
-        router.push('/dashboard')
-      } catch (error) {
-        console.error(error)
-        Swal.fire({ icon: 'error', title: 'Error', text: 'Autenticación con Google fallida.', ...SWAL_DARK })
-        router.push('/')
-      } finally {
-        this.isLoading = false
-      }
-    },
-
-    logout(router) {
-      Swal.fire({
+    async logout(router) {
+      const result = await Swal.fire({
         icon: 'question',
         title: '¿Cerrar sesión?',
         showCancelButton: true,
@@ -121,14 +80,52 @@ export const useAuthStore = defineStore('auth', {
         cancelButtonText: 'Cancelar',
         cancelButtonColor: '#EF4444',
         ...SWAL_DARK,
-      }).then((result) => {
-        if (result.isConfirmed) {
-          localStorage.removeItem('token')
-          this.user = null
-          this.isAuthenticated = false
-          router.push('/')
-        }
       })
+      if (!result.isConfirmed) return
+      try { await api.post('auth/logout') } catch { /* limpiamos igual */ }
+      localStorage.removeItem('token')
+      this.user = null
+      this.isAuthenticated = false
+      router.push('/login')
+    },
+
+    // ─── Auth0 / Google ──────────────────────────────────
+
+    // Clientes vía Auth0 (maneja Google internamente)
+    // El backend findOrCreateFromAuth0 busca/crea en tabla clientes
+    loginConAuth0() {
+      window.location.href = 'http://localhost:3000/api/auth/auth0?prompt=select_account'
+    },
+
+    // Callback compartido — detecta el tipo por el role del JWT
+    async handleAuth0Callback(token, router) {
+      try {
+        const decoded = decodeJwt(token)
+
+        if (decoded.role === 'cliente') {
+          // Guardar en la clave que usa clienteStore
+          localStorage.setItem('clienteToken', token)
+          localStorage.setItem('clienteUser', JSON.stringify(decoded))
+
+          // Activar clienteStore sin reinventar la lógica de init()
+          const { useClienteStore } = await import('../../cliente/store/clienteStore.js')
+          const clienteStore = useClienteStore()
+          clienteStore.user = decoded
+          clienteStore.isAuthenticated = true
+
+          router.push('/cliente/inicio')
+        } else {
+          // Empleado
+          localStorage.setItem('token', token)
+          this.user = decoded
+          this.isAuthenticated = true
+          router.push('/dashboard')
+        }
+
+      } catch {
+        Swal.fire({ icon: 'error', title: 'Error', text: 'Token inválido recibido', ...SWAL_DARK })
+        router.push('/login')
+      }
     },
   },
 })

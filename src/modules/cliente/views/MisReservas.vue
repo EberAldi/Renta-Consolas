@@ -28,13 +28,17 @@
     <!-- Loading -->
     <div v-if="isLoading" class="empty-state">
       <div class="spinner-border" style="color: #9ccfff; width: 1.8rem; height: 1.8rem;" />
+      <p class="empty-text mt-2">Cargando reservas...</p>
     </div>
 
     <!-- Empty -->
     <div v-else-if="filtradas.length === 0" class="empty-state">
-      <font-awesome-icon icon="gamepad" class="empty-icon" />
+      <div class="empty-icon-wrap">
+        <font-awesome-icon icon="gamepad" />
+      </div>
+      <p class="empty-title">Sin reservas</p>
       <p class="empty-text">No hay reservas en esta categoría</p>
-      <router-link v-if="activeTab !== 'pasadas'" to="/cliente/nueva-reserva" class="btn-nueva text-decoration-none" style="padding: 0.45rem 1.1rem; font-size: 0.85rem">
+      <router-link v-if="activeTab !== 'pasadas'" to="/cliente/nueva-reserva" class="btn-nueva text-decoration-none mt-1" style="padding: 0.45rem 1.1rem; font-size: 0.85rem">
         Hacer una reserva
       </router-link>
     </div>
@@ -44,16 +48,16 @@
       <div v-for="r in filtradas" :key="r.id" class="reserva-card">
         <div class="reserva-left">
           <div class="reserva-icon">
-            <font-awesome-icon :icon="consolaIcon(r.consola_tipo)" />
+            <font-awesome-icon :icon="consolaIcon(r.consola?.tipo)" />
           </div>
           <div>
-            <p class="reserva-nombre">{{ r.consola_nombre ?? 'Consola' }}</p>
+            <p class="reserva-nombre">{{ r.consola?.nombre ?? 'Consola' }}</p>
             <p class="reserva-detalle">
-              {{ formatFecha(r.fecha) }}
+              {{ formatFecha(r.fechaInicio) }}
+              <span v-if="r.horaInicio" class="dot">·</span>
+              <span v-if="r.horaInicio">{{ r.horaInicio }}</span>
               <span class="dot">·</span>
-              {{ r.hora_inicio }}
-              <span class="dot">·</span>
-              {{ r.duracion }}h
+              {{ r.duracionHoras ?? r.duracion ?? '?' }}h
             </p>
             <p v-if="r.notas" class="reserva-notas">{{ r.notas }}</p>
           </div>
@@ -63,34 +67,56 @@
           <span class="reserva-badge" :class="`badge-${r.estado}`">{{ estadoLabel(r.estado) }}</span>
           <div class="reserva-pts">
             <font-awesome-icon icon="tag" style="font-size: 0.65rem; color: #f0ffc3" />
-            <span>+{{ r.puntos_ganados ?? 0 }} pts</span>
+            <span>+{{ r.puntosGanados ?? r.puntos_ganados ?? 0 }} pts</span>
           </div>
           <button
             v-if="r.estado === 'pendiente'"
+            class="btn-pagar-res"
+            @click="abrirPago(r)"
+          >
+            <font-awesome-icon icon="credit-card" class="me-1" style="font-size: 0.7rem" />
+            Pagar
+          </button>
+          <button
+            v-if="r.estado === 'pendiente'"
             class="btn-cancelar"
+            :disabled="cancelando === r.id"
             @click="confirmarCancelar(r.id)"
           >
-            Cancelar
+            <span v-if="cancelando === r.id" class="spinner-border spinner-border-sm" style="width: 0.75rem; height: 0.75rem;" />
+            <template v-else>Cancelar</template>
           </button>
         </div>
       </div>
     </div>
   </div>
+
+  <PagoReserva
+    v-if="pagoReserva.reservacionId"
+    v-model="pagoReserva.mostrar"
+    :reservacion-id="pagoReserva.reservacionId"
+    :total="pagoReserva.total"
+    @pagado="onPagado"
+  />
 </template>
 
 <script>
 import { useClienteStore } from '../store/clienteStore'
+import PagoReserva from '../components/PagoReserva.vue'
 import Swal from 'sweetalert2'
 
 export default {
   name: 'MisReservas',
+  components: { PagoReserva },
   setup() {
     return { store: useClienteStore() }
   },
   data() {
     return {
       isLoading: false,
+      cancelando: null,
       activeTab: 'todas',
+      pagoReserva: { mostrar: false, reservacionId: null, total: 0 },
       tabs: [
         { key: 'todas',    label: 'Todas' },
         { key: 'proximas', label: 'Próximas' },
@@ -128,6 +154,15 @@ export default {
       if (tipo === 'playstation') return ['fab', 'playstation']
       return 'desktop'
     },
+    abrirPago(reservacion) {
+      const total = reservacion.total
+        ?? reservacion.monto
+        ?? ((reservacion.consola?.precioPorHora ?? 0) * (reservacion.duracionHoras ?? reservacion.duracion ?? 1))
+      this.pagoReserva = { mostrar: true, reservacionId: reservacion.id, total }
+    },
+    async onPagado() {
+      await this.store.fetchReservaciones()
+    },
     async confirmarCancelar(id) {
       const result = await Swal.fire({
         icon: 'warning',
@@ -141,7 +176,11 @@ export default {
         background: '#12122a',
         color: '#fff',
       })
-      if (result.isConfirmed) await this.store.cancelarReserva(id)
+      if (result.isConfirmed) {
+        this.cancelando = id
+        await this.store.cancelarReserva(id)
+        this.cancelando = null
+      }
     },
   },
 }
@@ -186,9 +225,17 @@ export default {
 .tab-active .tab-count { background: rgba(156,207,255,0.2); }
 
 /* Empty */
-.empty-state { display: flex; flex-direction: column; align-items: center; gap: 0.75rem; padding: 4rem 1rem; text-align: center; }
-.empty-icon { font-size: 3rem; color: rgba(255,255,255,0.1); }
-.empty-text { font-size: 0.9rem; color: rgba(255,255,255,0.35); margin: 0; }
+.empty-state { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; padding: 4rem 1rem; text-align: center; }
+.empty-icon-wrap {
+  width: 64px; height: 64px; border-radius: 1rem;
+  background: rgba(156,207,255,0.07);
+  border: 1px solid rgba(156,207,255,0.15);
+  display: flex; align-items: center; justify-content: center;
+  color: rgba(156,207,255,0.5); font-size: 1.5rem;
+  margin-bottom: 0.5rem;
+}
+.empty-title { font-size: 0.95rem; font-weight: 700; color: rgba(255,255,255,0.5); margin: 0; }
+.empty-text { font-size: 0.85rem; color: rgba(255,255,255,0.3); margin: 0; }
 
 /* Cards */
 .reservas-list { display: flex; flex-direction: column; gap: 0.75rem; }
@@ -229,6 +276,16 @@ export default {
   display: flex; align-items: center; gap: 0.3rem;
   font-size: 0.75rem; color: rgba(255,255,255,0.35);
 }
+
+.btn-pagar-res {
+  padding: 0.25rem 0.7rem;
+  background: rgba(104,90,255,0.15);
+  border: 1px solid rgba(104,90,255,0.35);
+  border-radius: 0.4rem;
+  color: #9ccfff; font-size: 0.75rem; font-weight: 600;
+  cursor: pointer; transition: all 0.2s;
+}
+.btn-pagar-res:hover { background: rgba(104,90,255,0.3); border-color: #685aff; }
 
 .btn-cancelar {
   padding: 0.25rem 0.7rem;

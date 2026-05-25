@@ -29,6 +29,7 @@
           </button>
         </nav>
         <button
+          v-if="isAdmin"
           class="btn btn-sm fw-bold text-white d-flex align-items-center gap-2 rounded-3"
           style="background-color: #685aff; padding: 0.45rem 1rem"
           @click="store.abrirModal()"
@@ -107,12 +108,28 @@
 
                 <footer class="d-flex gap-2 pt-3" style="border-top: 1px solid rgba(255,255,255,0.07)">
                   <button
+                    v-if="isAdmin"
+                    class="btn btn-sm fw-bold"
+                    style="background: rgba(104,90,255,0.15); color: #9ccfff; border: 1px solid rgba(104,90,255,0.25); padding: 0.35rem 0.7rem"
+                    @click="store.abrirModalEditar(consola)"
+                  >
+                    <font-awesome-icon icon="pen" />
+                  </button>
+                  <button
                     class="btn btn-sm flex-grow-1 fw-bold text-white"
                     style="background-color: #685aff"
                     :disabled="consola.estado !== 'disponible'"
                     @click="pos.abrirVenta(consola)"
                   >
                     Rentar
+                  </button>
+                  <button
+                    v-if="isAdmin"
+                    class="btn btn-sm fw-bold"
+                    style="background: rgba(255,107,107,0.1); color: #ff6b6b; border: 1px solid rgba(255,107,107,0.2); padding: 0.35rem 0.7rem"
+                    @click="store.eliminarConsola(consola.id)"
+                  >
+                    <font-awesome-icon icon="trash" />
                   </button>
                 </footer>
               </div>
@@ -154,13 +171,6 @@
           </div>
         </article>
 
-        <article class="rounded-4 p-4 text-white"
-                 style="background: linear-gradient(135deg, #685aff, #9ccfff)">
-          <p class="small text-uppercase fw-medium mb-1" style="opacity: .7; letter-spacing: 0.05em">
-            Ingresos estimados hoy
-          </p>
-          <p class="fs-3 fw-black mb-0">{{ store.ingresosEstimados }}</p>
-        </article>
       </aside>
     </div>
 
@@ -170,9 +180,10 @@
 </template>
 
 <script>
-import { onMounted } from 'vue'
+import { onMounted, computed } from 'vue'
 import { useConsolasStore } from '../stores/consolasStore'
 import { usePosStore } from '../stores/posStore'
+import { useAuthStore } from '../../../login/store/authStore'
 import PosModal from '../components/posModal.vue'
 import AgregarConsolaModal from '../components/AgregarConsolaModal.vue'
 
@@ -180,10 +191,12 @@ export default {
   name: 'ConsolasView',
   components: { PosModal, AgregarConsolaModal },
   setup() {
-    const store = useConsolasStore()
-    const pos = usePosStore()
+    const store   = useConsolasStore()
+    const pos     = usePosStore()
+    const auth    = useAuthStore()
+    const isAdmin = computed(() => auth.user?.role === 'admin')
     onMounted(() => store.fetchConsolas())
-    return { store, pos }
+    return { store, pos, isAdmin }
   },
   data() {
     return {

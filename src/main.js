@@ -12,7 +12,7 @@ import {
   faTag, faChartBar, faCog, faShoppingCart, faSignOutAlt,
   faCompactDisc, faToggleOn, faTrash, faToggleOff, faDesktop,
   faPlus, faHamburger, faBoxOpen, faWineBottle, faHeadset,
-  faCashRegister, faFileAlt, faStopwatch,
+  faCashRegister, faFileAlt, faStopwatch, faCreditCard, faPen, faFloppyDisk, faQrcode,
   // landing icons
   faStar, faLocationDot, faPhone, faCheck, faTrophy, faShield,
   faRocket, faBolt, faMagnifyingGlass, faCalendarCheck, faUsers,
@@ -32,7 +32,7 @@ library.add(
   faCompactDisc, faToggleOn, faTrash, faToggleOff, faDesktop,
   faPlus, faPlaystation, faXbox, faHamburger, faBoxOpen,
   faWineBottle, faHeadset, faWatchmanMonitoring, faCashRegister,
-  faFileAlt, faStopwatch,
+  faFileAlt, faStopwatch, faCreditCard, faPen, faFloppyDisk, faQrcode,
   // landing
   faStar, faLocationDot, faPhone, faCheck, faTrophy, faShield,
   faRocket, faBolt, faMagnifyingGlass, faCalendarCheck, faUsers,
@@ -41,6 +41,19 @@ library.add(
   faHistory, faHeadphones,
   faFacebook, faInstagram, faTiktok,
 )
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js').catch(console.error)
+}
+
+// Precarga el SDK de MercadoPago para que el formulario de pago abra sin demora
+if (!document.getElementById('mp-sdk-script')) {
+  const s = document.createElement('script')
+  s.id  = 'mp-sdk-script'
+  s.src = 'https://sdk.mercadopago.com/js/v2'
+  s.async = true
+  document.head.appendChild(s)
+}
 
 const app = createApp(App)
 app.use(createPinia())

@@ -5,8 +5,12 @@ export const useReportesStore = defineStore('reportes', {
   state: () => ({
     ventas: [],
     reservaciones: [],
+    rankingClientes: [],
+    sesionesDetalle: [],
     loadingVentas: false,
     loadingReservaciones: false,
+    loadingRanking: false,
+    loadingSesiones: false,
   }),
 
   getters: {
@@ -49,6 +53,45 @@ export const useReportesStore = defineStore('reportes', {
       } finally {
         this.loadingReservaciones = false
       }
+    },
+
+    async fetchRankingClientes() {
+      try {
+        this.loadingRanking = true
+        const { data } = await api.get('clientes/ranking')
+        this.rankingClientes = data
+      } catch (e) {
+        console.error(e)
+      } finally {
+        this.loadingRanking = false
+      }
+    },
+
+    async fetchSesionesDetalle() {
+      try {
+        this.loadingSesiones = true
+        const { data } = await api.get('sesiones')
+        this.sesionesDetalle = data
+      } catch (e) {
+        console.error(e)
+      } finally {
+        this.loadingSesiones = false
+      }
+    },
+
+    async cancelarReservacion(id) {
+      await api.patch(`reservaciones/${id}/cancelar`)
+      await this.fetchReservaciones()
+    },
+
+    async confirmarReservacion({ id, clienteId, consolaId, duracionHoras, fechaInicio }) {
+      await api.patch(`reservaciones/${id}/confirmar`, {
+        clienteId,
+        consolaId,
+        duracionHoras,
+        fechaInicio,
+      })
+      await this.fetchReservaciones()
     },
   },
 })

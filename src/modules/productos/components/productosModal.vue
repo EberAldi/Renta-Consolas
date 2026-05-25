@@ -34,14 +34,14 @@
 
                 <div>
                   <h2 class="text-white fw-black mb-0 fs-5">
-                    Agregar producto
+                    {{ store.productoEditar ? 'Editar producto' : 'Agregar producto' }}
                   </h2>
 
                   <p
                     class="mb-0 small"
                     style="color: rgba(255,255,255,0.75)"
                   >
-                    Completa los datos
+                    {{ store.productoEditar ? 'Modifica los datos del producto' : 'Completa los datos' }}
                   </p>
                 </div>
 
@@ -124,6 +124,37 @@
 
               </div>
 
+              <!-- Puntos -->
+              <div class="rounded-3 p-3" style="background: #f7f5ff; border: 1px solid #e0dbff">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                  <label class="form-label small fw-bold mb-0" style="color: #685aff">
+                    Disponible con puntos
+                  </label>
+                  <div class="form-check form-switch mb-0">
+                    <input
+                      v-model="form.disponibleConPuntos"
+                      class="form-check-input"
+                      type="checkbox"
+                      role="switch"
+                      style="cursor: pointer"
+                    />
+                  </div>
+                </div>
+                <div v-if="form.disponibleConPuntos">
+                  <label class="form-label small fw-semibold" style="color: #685aff">Costo en puntos</label>
+                  <input
+                    v-model.number="form.costoEnPuntos"
+                    type="number"
+                    min="1"
+                    class="form-control rounded-3"
+                    placeholder="Ej: 150"
+                  />
+                </div>
+                <p v-else class="mb-0 small" style="color: #aaa">
+                  Activa para permitir que los clientes canjeen este producto con sus puntos
+                </p>
+              </div>
+
             </div>
 
             <!-- Footer -->
@@ -143,10 +174,14 @@
               <button
                 class="btn btn-sm fw-black text-white rounded-3 px-4"
                 style="background-color: #685aff"
+                :disabled="store.isLoading"
                 @click="guardar"
               >
-                <font-awesome-icon icon="plus" class="me-1" />
-                Agregar
+                <span v-if="store.isLoading" class="spinner-border spinner-border-sm me-1" />
+                <template v-else>
+                  <font-awesome-icon :icon="store.productoEditar ? 'floppy-disk' : 'plus'" class="me-1" />
+                  {{ store.productoEditar ? 'Guardar cambios' : 'Agregar' }}
+                </template>
               </button>
 
             </footer>
@@ -170,6 +205,8 @@ const formInicial = () => ({
   precio: '',
   stock: 0,
   categoria: '',
+  disponibleConPuntos: false,
+  costoEnPuntos: 0,
 })
 
 export default {
@@ -188,14 +225,26 @@ export default {
 
   methods: {
     async guardar() {
-      await this.store.agregarProducto(this.form)
+      if (this.store.productoEditar) {
+        await this.store.editarProducto(this.store.productoEditar.id, this.form)
+      } else {
+        await this.store.agregarProducto(this.form)
+      }
     },
   },
 
   watch: {
     'store.modalAbierto'(val) {
       if (val) {
-        this.form = formInicial()
+        const p = this.store.productoEditar
+        this.form = p ? {
+          nombre: p.nombre,
+          precio: p.precio,
+          stock: p.stock,
+          categoria: p.categoria,
+          disponibleConPuntos: p.disponibleConPuntos ?? false,
+          costoEnPuntos: p.costoEnPuntos ?? 0,
+        } : formInicial()
       }
     },
   },
