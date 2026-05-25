@@ -86,22 +86,19 @@
                 />
               </div>
 
-              <!-- Identificación -->
-              <div class="d-flex gap-3 mb-4">
-                <div class="campo-grupo" style="width: 130px; flex-shrink: 0">
-                  <label class="campo-label">Tipo ID</label>
-                  <select id="mp-identificationType" class="mp-input" />
-                </div>
-                <div class="campo-grupo flex-1">
-                  <label class="campo-label">RFC / CURP</label>
-                  <input
-                    id="mp-identificationNumber"
-                    type="text"
-                    class="mp-input"
-                    placeholder="RFC o CURP"
-                    autocomplete="off"
-                  />
-                </div>
+              <!-- Identificación (opcional) -->
+              <div class="campo-grupo mb-4">
+                <label class="campo-label">RFC <span style="color:rgba(255,255,255,0.3);font-weight:400">(opcional)</span></label>
+                <input
+                  id="mp-identificationNumber"
+                  type="text"
+                  class="mp-input"
+                  placeholder="Déjalo vacío para usar RFC genérico"
+                  autocomplete="off"
+                  maxlength="18"
+                  style="text-transform:uppercase"
+                />
+                <select id="mp-identificationType" style="display:none" />
               </div>
 
               <!-- Campos ocultos requeridos por el SDK -->
@@ -346,8 +343,8 @@ export default {
           paymentMethodId,
           issuerId,
           cardholderEmail,
-          identificationType,
-          identificationNumber,
+          identificationType:   'RFC',
+          identificationNumber: identificationNumber?.trim() || 'XAXX010101000',
           amount:              Number(amount),
         })
 
