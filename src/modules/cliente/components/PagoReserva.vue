@@ -75,7 +75,7 @@
               </div>
 
               <!-- Titular -->
-              <div class="campo-grupo mb-4">
+              <div class="campo-grupo mb-3">
                 <label class="campo-label">Nombre del titular</label>
                 <input
                   id="mp-cardholderName"
@@ -84,6 +84,24 @@
                   placeholder="Como aparece en la tarjeta"
                   autocomplete="cc-name"
                 />
+              </div>
+
+              <!-- Identificación -->
+              <div class="d-flex gap-3 mb-4">
+                <div class="campo-grupo" style="width: 130px; flex-shrink: 0">
+                  <label class="campo-label">Tipo ID</label>
+                  <select id="mp-identificationType" class="mp-input" />
+                </div>
+                <div class="campo-grupo flex-1">
+                  <label class="campo-label">RFC / CURP</label>
+                  <input
+                    id="mp-identificationNumber"
+                    type="text"
+                    class="mp-input"
+                    placeholder="RFC o CURP"
+                    autocomplete="off"
+                  />
+                </div>
               </div>
 
               <!-- Campos ocultos requeridos por el SDK -->
@@ -277,6 +295,8 @@ export default {
             id: 'mp-cardholderEmail',
             placeholder: this.store.user?.email ?? 'correo@ejemplo.com',
           },
+          identificationType:   { id: 'mp-identificationType' },
+          identificationNumber: { id: 'mp-identificationNumber', placeholder: 'RFC o CURP' },
         },
 
         callbacks: {
@@ -315,16 +335,20 @@ export default {
           paymentMethodId,
           issuerId,
           cardholderEmail,
+          identificationType,
+          identificationNumber,
           amount,
         } = this._cardForm.getCardFormData()
 
         const { data } = await api.post(`pagos/reservaciones/${this.reservacionId}/tarjeta`, {
           token,
-          installments:  Number(installments),
+          installments:        Number(installments),
           paymentMethodId,
           issuerId,
           cardholderEmail,
-          amount:        Number(amount),
+          identificationType,
+          identificationNumber,
+          amount:              Number(amount),
         })
 
         const mpStatus = data.status ?? data.mpStatus ?? ''
