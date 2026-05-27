@@ -71,14 +71,6 @@
           </div>
           <button
             v-if="r.estado === 'pendiente'"
-            class="btn-pagar-res"
-            @click="abrirPago(r)"
-          >
-            <font-awesome-icon icon="credit-card" class="me-1" style="font-size: 0.7rem" />
-            Pagar
-          </button>
-          <button
-            v-if="r.estado === 'pendiente'"
             class="btn-cancelar"
             :disabled="cancelando === r.id"
             @click="confirmarCancelar(r.id)"
@@ -91,23 +83,14 @@
     </div>
   </div>
 
-  <PagoReserva
-    v-if="pagoReserva.reservacionId"
-    v-model="pagoReserva.mostrar"
-    :reservacion-id="pagoReserva.reservacionId"
-    :total="pagoReserva.total"
-    @pagado="onPagado"
-  />
 </template>
 
 <script>
 import { useClienteStore } from '../store/clienteStore'
-import PagoReserva from '../components/PagoReserva.vue'
 import Swal from 'sweetalert2'
 
 export default {
   name: 'MisReservas',
-  components: { PagoReserva },
   setup() {
     return { store: useClienteStore() }
   },
@@ -116,7 +99,6 @@ export default {
       isLoading: false,
       cancelando: null,
       activeTab: 'todas',
-      pagoReserva: { mostrar: false, reservacionId: null, total: 0 },
       tabs: [
         { key: 'todas',    label: 'Todas' },
         { key: 'proximas', label: 'Próximas' },
@@ -153,15 +135,6 @@ export default {
       if (tipo === 'xbox') return ['fab', 'xbox']
       if (tipo === 'playstation') return ['fab', 'playstation']
       return 'desktop'
-    },
-    abrirPago(reservacion) {
-      const total = reservacion.total
-        ?? reservacion.monto
-        ?? ((reservacion.consola?.precioPorHora ?? 0) * (reservacion.duracionHoras ?? reservacion.duracion ?? 1))
-      this.pagoReserva = { mostrar: true, reservacionId: reservacion.id, total }
-    },
-    async onPagado() {
-      await this.store.fetchReservaciones()
     },
     async confirmarCancelar(id) {
       const result = await Swal.fire({
@@ -277,15 +250,6 @@ export default {
   font-size: 0.75rem; color: rgba(255,255,255,0.35);
 }
 
-.btn-pagar-res {
-  padding: 0.25rem 0.7rem;
-  background: rgba(104,90,255,0.15);
-  border: 1px solid rgba(104,90,255,0.35);
-  border-radius: 0.4rem;
-  color: #9ccfff; font-size: 0.75rem; font-weight: 600;
-  cursor: pointer; transition: all 0.2s;
-}
-.btn-pagar-res:hover { background: rgba(104,90,255,0.3); border-color: #685aff; }
 
 .btn-cancelar {
   padding: 0.25rem 0.7rem;

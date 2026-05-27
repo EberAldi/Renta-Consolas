@@ -1110,7 +1110,6 @@ export default {
   border-radius: 1.25rem; overflow: hidden;
   border: 1px solid rgba(255,255,255,0.07);
   height: 100%; min-height: 340px;
-  filter: invert(0.9) hue-rotate(180deg) brightness(0.75) saturate(0.8);
 }
 
 /* ─── FAQ ─── */

@@ -29,13 +29,6 @@
           </div>
         </div>
         <div class="how-card">
-          <div class="how-icon"><font-awesome-icon icon="user-plus" /></div>
-          <div>
-            <p class="how-title">Registro</p>
-            <p class="how-desc">Recibiste <strong>50 pts</strong> al crear tu cuenta</p>
-          </div>
-        </div>
-        <div class="how-card">
           <div class="how-icon"><font-awesome-icon icon="tag" /></div>
           <div>
             <p class="how-title">Canje</p>
