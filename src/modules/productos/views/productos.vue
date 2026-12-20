@@ -4,14 +4,10 @@
     <!-- Header -->
     <header class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
       <div>
-        <h1 class="fw-black fs-4 mb-0 d-flex align-items-center gap-3" style="color: #fff">
-          <div class="rounded-3 d-flex align-items-center justify-content-center"
-               style="background: #685aff; width: 40px; height: 40px">
-            <font-awesome-icon icon="box-open" class="text-white small" />
-          </div>
+        <h1 class="fw-semibold fs-4 mb-0 d-flex align-items-center gap-3" style="color: var(--nx-text)">
           Productos
         </h1>
-        <p class="small mt-1 mb-0" style="color: rgba(255,255,255,0.4)">Inventario y control de stock</p>
+        <p class="small mt-1 mb-0" style="color: var(--nx-muted)">Inventario y control de stock</p>
       </div>
 
       <div class="d-flex align-items-center gap-2 flex-wrap">
@@ -19,10 +15,8 @@
           <button
             v-for="f in filtros"
             :key="f.value"
-            class="btn btn-sm fw-semibold rounded-3"
-            :style="store.filtroActivo === f.value
-              ? { backgroundColor: f.color, borderColor: f.color, color: '#0d0d1a' }
-              : { background: 'rgba(255,255,255,0.05)', borderColor: f.color, color: f.color }"
+            class="nx-filter"
+            :aria-pressed="store.filtroActivo === f.value"
             @click="store.setFiltro(f.value)"
           >
             {{ f.label }}
@@ -30,8 +24,8 @@
         </nav>
         <button
           v-if="isAdmin"
-          class="btn btn-sm fw-bold text-white rounded-3 d-flex align-items-center gap-2"
-          style="background-color: #685aff"
+          class="btn btn-sm fw-semibold text-white rounded-3 d-flex align-items-center gap-2"
+          style="background-color: var(--nx-accent)"
           @click="store.abrirModal()"
         >
           <font-awesome-icon icon="plus" />
@@ -82,8 +76,8 @@
                           :style="{ color: colorCategoria(producto.categoria) }" />
                       </div>
                       <div>
-                        <h3 class="fw-black small mb-0" style="color: #fff">{{ producto.nombre }}</h3>
-                        <p class="mb-0" style="font-size: 0.72rem; color: rgba(255,255,255,0.35)">ID #{{ producto.id }}</p>
+                        <h3 class="fw-semibold small mb-0" style="color: var(--nx-text)">{{ producto.nombre }}</h3>
+                        <p class="mb-0" style="font-size: 0.75rem; color: var(--nx-muted)">ID #{{ producto.id }}</p>
                       </div>
                     </div>
                   </td>
@@ -100,18 +94,18 @@
                   </td>
 
                   <!-- Precio -->
-                  <td class="px-3 py-3 fw-bold" style="color: #9ccfff">
+                  <td class="px-3 py-3 fw-semibold" style="color: var(--nx-text)">
                     ${{ Number(producto.precio).toFixed(2) }}
                   </td>
 
                   <!-- Stock -->
-                  <td class="px-3 py-3 fw-bold" style="color: #fff">
+                  <td class="px-3 py-3 fw-semibold" style="color: var(--nx-text)">
                     {{ producto.stock }}
                   </td>
 
                   <!-- Estado -->
                   <td class="px-3 py-3">
-                    <span class="badge rounded-pill fw-bold" :style="estadoStock(producto.stock)">
+                    <span class="badge rounded-pill fw-semibold" :style="estadoStock(producto.stock)">
                       {{ textoEstado(producto.stock) }}
                     </span>
                   </td>
@@ -119,31 +113,33 @@
                   <!-- Puntos -->
                   <td class="px-3 py-3">
                     <span v-if="producto.disponibleConPuntos" class="badge rounded-pill fw-semibold"
-                          style="background: rgba(240,255,195,0.12); color: #f0ffc3">
+                          style="background: var(--nx-raised); color: var(--nx-text)">
                       {{ producto.costoEnPuntos }} pts
                     </span>
-                    <span v-else class="small" style="color: rgba(255,255,255,0.2)">—</span>
+                    <span v-else class="small" style="color: var(--nx-muted)">—</span>
                   </td>
 
                   <!-- Acciones -->
                   <td class="px-4 py-3 text-end">
                     <div v-if="isAdmin" class="d-flex gap-2 justify-content-end">
                       <button
+                    aria-label="Editar"
                         class="btn btn-sm rounded-3 fw-semibold"
-                        style="background: rgba(104,90,255,0.1); color: #9ccfff; border: 1px solid rgba(104,90,255,0.25)"
+                        style="background: var(--nx-raised); color: var(--nx-text); border: 1px solid var(--nx-line)"
                         @click="store.abrirModalEditar(producto)"
                       >
                         <font-awesome-icon icon="pen" />
                       </button>
                       <button
+                    aria-label="Eliminar"
                         class="btn btn-sm rounded-3 fw-semibold"
-                        style="background: rgba(255,107,107,0.1); color: #ff6b6b; border: 1px solid rgba(255,107,107,0.2)"
+                        style="background: var(--nx-danger-soft); color: var(--nx-danger); border: 1px solid var(--nx-danger-line)"
                         @click="store.eliminarProducto(producto.id)"
                       >
                         <font-awesome-icon icon="trash" />
                       </button>
                     </div>
-                    <span v-else class="small" style="color: rgba(255,255,255,0.2)">—</span>
+                    <span v-else class="small" style="color: var(--nx-muted)">—</span>
                   </td>
                 </tr>
 
@@ -154,8 +150,8 @@
                       <div class="empty-icon-prod">
                         <font-awesome-icon icon="box-open" />
                       </div>
-                      <p class="fw-bold mb-1" style="color: rgba(255,255,255,0.5); font-size: 0.95rem">Sin productos</p>
-                      <p class="mb-0" style="color: rgba(255,255,255,0.25); font-size: 0.8rem">Agrega el primer producto con el botón de arriba</p>
+                      <p class="fw-semibold mb-1" style="color: var(--nx-text-2); font-size: 0.95rem">Sin productos</p>
+                      <p class="mb-0" style="color: var(--nx-muted); font-size: 0.8rem">Agrega el primer producto con el botón de arriba</p>
                     </div>
                   </td>
                 </tr>
@@ -168,26 +164,26 @@
       <!-- Aside -->
       <aside class="col-12 col-xl-3 d-flex flex-column gap-3">
         <article class="rounded-4 p-4"
-                 style="background: rgba(255,255,255,0.03); border: 1px solid rgba(104,90,255,0.3); border-top: 3px solid #685aff">
+                 style="background: var(--nx-card); border: 1px solid var(--nx-line);">
           <header class="mb-3">
-            <h3 class="fw-black fs-6 mb-0" style="color: #fff">Resumen</h3>
-            <p class="mb-0" style="font-size: 0.7rem; color: rgba(255,255,255,0.4)">Estado actual</p>
+            <h3 class="fw-semibold fs-6 mb-0" style="color: var(--nx-text)">Resumen</h3>
+            <p class="mb-0" style="font-size: 0.75rem; color: var(--nx-muted)">Estado actual</p>
           </header>
           <div class="d-flex flex-column gap-2">
             <div class="p-3 rounded-3 d-flex justify-content-between"
-                 style="background: rgba(255,255,255,0.04)">
-              <span class="small fw-semibold" style="color: rgba(255,255,255,0.7)">Total productos</span>
-              <span class="fw-black" style="color: #685aff">{{ store.resumen.total }}</span>
+                 style="background: var(--nx-raised)">
+              <span class="small fw-semibold" style="color: var(--nx-text)">Total productos</span>
+              <span class="fw-semibold" style="color: var(--nx-text)">{{ store.resumen.total }}</span>
             </div>
             <div class="p-3 rounded-3 d-flex justify-content-between"
-                 style="background: rgba(255,255,255,0.04)">
-              <span class="small fw-semibold" style="color: rgba(255,255,255,0.7)">Sin stock</span>
-              <span class="fw-black" style="color: #ff6b6b">{{ store.resumen.sinStock }}</span>
+                 style="background: var(--nx-raised)">
+              <span class="small fw-semibold" style="color: var(--nx-text)">Sin stock</span>
+              <span class="fw-semibold" style="color: var(--nx-danger)">{{ store.resumen.sinStock }}</span>
             </div>
             <div class="p-3 rounded-3 d-flex justify-content-between"
-                 style="background: rgba(255,255,255,0.04)">
-              <span class="small fw-semibold" style="color: rgba(255,255,255,0.7)">Valor inventario</span>
-              <span class="fw-black" style="color: #6dffaa">${{ store.valorInventario }}</span>
+                 style="background: var(--nx-raised)">
+              <span class="small fw-semibold" style="color: var(--nx-text)">Valor inventario</span>
+              <span class="fw-semibold" style="color: var(--nx-ok)">${{ store.valorInventario }}</span>
             </div>
           </div>
         </article>
@@ -218,10 +214,10 @@ export default {
   data() {
     return {
       filtros: [
-        { label: 'Todos',     value: 'todos',     color: '#685aff' },
-        { label: 'Comida',    value: 'comida',    color: '#f59e0b' },
-        { label: 'Bebida',    value: 'bebida',    color: '#06b6d4' },
-        { label: 'Accesorio', value: 'accesorio', color: '#9ccfff' },
+        { label: 'Todos',     value: 'todos',     color: 'var(--nx-text)' },
+        { label: 'Comida',    value: 'comida',    color: 'var(--nx-text)' },
+        { label: 'Bebida',    value: 'bebida',    color: 'var(--nx-text)' },
+        { label: 'Accesorio', value: 'accesorio', color: 'var(--nx-text)' },
       ],
     }
   },
@@ -230,12 +226,12 @@ export default {
       return { comida: 'hamburger', bebida: 'wine-bottle', accesorio: 'headset' }[categoria] ?? 'box-open'
     },
     colorCategoria(categoria) {
-      return { comida: '#f59e0b', bebida: '#06b6d4', accesorio: '#685aff' }[categoria] ?? '#685aff'
+      return {}[categoria] ?? 'var(--nx-text-2)'
     },
     estadoStock(stock) {
-      if (stock <= 0) return { backgroundColor: 'rgba(255,107,107,0.15)', color: '#ff6b6b' }
-      if (stock < 5)  return { backgroundColor: 'rgba(240,255,195,0.15)', color: '#f0ffc3' }
-      return { backgroundColor: 'rgba(109,255,170,0.12)', color: '#6dffaa' }
+      if (stock <= 0) return { backgroundColor: 'var(--nx-danger-soft)', color: 'var(--nx-danger)' }
+      if (stock < 5)  return { backgroundColor: 'var(--nx-raised)', color: 'var(--nx-text)' }
+      return { backgroundColor: 'var(--nx-ok-soft)', color: 'var(--nx-ok)' }
     },
     textoEstado(stock) {
       if (stock <= 0) return 'Sin stock'
@@ -249,48 +245,47 @@ export default {
 <style scoped>
 /* Table container */
 .tabla-section {
-  background: rgba(255,255,255,0.025);
-  border: 1px solid rgba(255,255,255,0.08);
+  background: var(--nx-card);
+  border: 1px solid var(--nx-line);
   border-radius: 1rem;
   overflow: hidden;
 }
 /* Override Bootstrap white table background */
 .tabla-section table {
   --bs-table-bg: transparent;
-  --bs-table-color: #fff;
-  --bs-table-border-color: rgba(255,255,255,0.05);
+  --bs-table-color: var(--nx-text);
+  --bs-table-border-color: var(--nx-line);
   --bs-table-accent-bg: transparent;
   --bs-table-bg-state: transparent;
   --bs-table-bg-type: transparent;
   --bs-table-hover-bg: transparent;
-  --bs-table-hover-color: #fff;
+  --bs-table-hover-color: var(--nx-text);
 }
 
 /* Headers */
 .th-cell {
   padding: 0.8rem 1rem;
-  font-size: 0.7rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
-  color: rgba(255,255,255,0.55);
-  background: rgba(104,90,255,0.08) !important;
+  font-size: 0.75rem;
+  font-weight: 600;
+  
+ 
+  color: var(--nx-text-2);
+  background: var(--nx-raised) !important;
   border: none !important;
-  border-bottom: 1px solid rgba(104,90,255,0.2) !important;
+  border-bottom: 1px solid var(--nx-line) !important;
   white-space: nowrap;
 }
 
 /* Rows */
 .fila-producto {
-  transition: background 0.15s, box-shadow 0.15s;
+  transition: background 0.15s;
 }
 .fila-producto td {
   padding: 0.9rem 1rem;
-  border-color: rgba(255,255,255,0.04) !important;
+  border-color: var(--nx-line) !important;
 }
 .fila-producto:hover {
-  background: rgba(104,90,255,0.07) !important;
-  box-shadow: inset 3px 0 0 #685aff;
+  background: var(--nx-raised) !important;
 }
 
 /* Empty state */
@@ -300,15 +295,15 @@ export default {
 }
 .empty-icon-prod {
   width: 64px; height: 64px; border-radius: 1rem;
-  background: rgba(104,90,255,0.1);
-  border: 1px solid rgba(104,90,255,0.2);
+  background: var(--nx-raised);
+  border: 1px solid var(--nx-line);
   display: flex; align-items: center; justify-content: center;
-  color: #685aff; font-size: 1.5rem;
+  color: var(--nx-text); font-size: 1.5rem;
   margin-bottom: 1rem;
 }
 
 .skeleton {
-  background: linear-gradient(90deg, rgba(255,255,255,0.04) 25%, rgba(255,255,255,0.08) 50%, rgba(255,255,255,0.04) 75%);
+  background: linear-gradient(90deg, var(--nx-raised) 25%, #2f2f32 50%, var(--nx-raised) 75%);
   background-size: 200% 100%;
   animation: shimmer 1.4s infinite;
 }

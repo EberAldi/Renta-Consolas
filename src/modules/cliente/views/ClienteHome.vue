@@ -3,8 +3,8 @@
     <!-- Greeting -->
     <header class="greeting-card mb-4">
       <div>
-        <p class="greeting-sub mb-1">Bienvenido de vuelta</p>
-        <h1 class="greeting-name">{{ store.user?.nombre ?? 'Jugador' }} 👾</h1>
+        <h1 class="greeting-name">Tus reservas y puntos</h1>
+        <p class="greeting-sub">Cuenta de {{ store.user?.nombre ?? 'cliente' }}</p>
       </div>
       <router-link to="/cliente/nueva-reserva" class="btn-nueva text-decoration-none">
         <font-awesome-icon icon="plus" class="me-2" />
@@ -15,9 +15,6 @@
     <!-- Stats -->
     <section class="stats-row mb-4">
       <div class="stat-card">
-        <div class="stat-icon stat-icon--pts">
-          <font-awesome-icon icon="tag" />
-        </div>
         <div>
           <p class="stat-value">{{ store.puntos }}</p>
           <p class="stat-label">Puntos acumulados</p>
@@ -25,9 +22,6 @@
       </div>
 
       <div class="stat-card">
-        <div class="stat-icon stat-icon--total">
-          <font-awesome-icon icon="clock" />
-        </div>
         <div>
           <p class="stat-value">{{ store.reservaciones.length }}</p>
           <p class="stat-label">Reservas en total</p>
@@ -35,9 +29,6 @@
       </div>
 
       <div class="stat-card">
-        <div class="stat-icon stat-icon--proxima">
-          <font-awesome-icon icon="gamepad" />
-        </div>
         <div>
           <p class="stat-value">{{ store.reservacionesProximas.length }}</p>
           <p class="stat-label">Próximas sesiones</p>
@@ -49,11 +40,11 @@
     <section class="section-card">
       <header class="section-header">
         <h2 class="section-title">Reservas recientes</h2>
-        <router-link to="/cliente/mis-reservas" class="section-link">Ver todas →</router-link>
+        <router-link to="/cliente/mis-reservas" class="section-link">Ver todas</router-link>
       </header>
 
       <div v-if="isLoading" class="empty-state">
-        <div class="spinner-border text-secondary" style="width: 1.5rem; height: 1.5rem;" />
+        <div class="spinner-border text-body-secondary" style="width: 1.5rem; height: 1.5rem;" />
       </div>
 
       <div v-else-if="store.reservaciones.length === 0" class="empty-state">
@@ -124,59 +115,39 @@ export default {
 /* Greeting */
 .greeting-card {
   display: flex;
-  align-items: center;
+  align-items: end;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 1rem;
-  padding: 1.75rem;
-  background: rgba(156,207,255,0.06);
-  border: 1px solid rgba(156,207,255,0.15);
-  border-radius: 1rem;
 }
-.greeting-sub { font-size: 0.85rem; color: rgba(255,255,255,0.45); margin: 0; }
-.greeting-name { font-size: 1.6rem; font-weight: 800; color: #fff; margin: 0; }
+.greeting-sub { font-size: 0.85rem; color: var(--nx-text-2); margin: 0; }
+.greeting-name { font-size: 1.6rem; font-weight: 600; color: var(--nx-text); margin: 0; }
 
 .btn-nueva {
   display: inline-flex; align-items: center;
   padding: 0.55rem 1.25rem;
-  background: linear-gradient(135deg, #685aff, #9ccfff);
-  color: #0d0d1a; font-weight: 700;
+  background: var(--nx-accent);
+  color: var(--nx-text); font-weight: 600;
   border-radius: 0.5rem; font-size: 0.875rem;
-  transition: opacity 0.2s, box-shadow 0.2s;
+  transition: opacity 0.2s;
 }
-.btn-nueva:hover { opacity: 0.88; box-shadow: 0 4px 18px rgba(156,207,255,0.3); color: #0d0d1a; }
+.btn-nueva:hover { opacity: 0.88; color: var(--nx-text); }
 
 /* Stats */
-.stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; }
-.stat-card {
-  display: flex; align-items: center; gap: 1rem;
-  padding: 1.25rem 1.5rem;
-  background: rgba(255,255,255,0.03);
-  border: 1px solid rgba(255,255,255,0.07);
-  border-radius: 0.85rem;
-}
-.stat-icon {
-  width: 44px; height: 44px;
-  border-radius: 0.6rem;
-  display: flex; align-items: center; justify-content: center;
-  font-size: 1.1rem; flex-shrink: 0;
-}
-.stat-icon--pts    { background: rgba(240,255,195,0.12); color: #f0ffc3; border: 1px solid rgba(240,255,195,0.2); }
-.stat-icon--total  { background: rgba(156,207,255,0.12); color: #9ccfff; border: 1px solid rgba(156,207,255,0.2); }
-.stat-icon--proxima{ background: rgba(104,90,255,0.15);  color: #a89eff; border: 1px solid rgba(104,90,255,0.25); }
-.stat-value { font-size: 1.6rem; font-weight: 800; color: #fff; margin: 0 0 0.1rem; line-height: 1; }
-.stat-label { font-size: 0.78rem; color: rgba(255,255,255,0.4); margin: 0; }
+.stats-row { display: flex; flex-wrap: wrap; gap: 16px 48px; padding-block: 20px; border-block: 1px solid var(--nx-line); }
+.stat-value { font-variant-numeric: tabular-nums; font-stretch: 78%; font-size: 2rem; font-weight: 600; color: var(--nx-text); margin: 0 0 0.1rem; line-height: 1; }
+.stat-label { font-size: 0.78rem; color: var(--nx-muted); margin: 0; }
 
 /* Section card */
 .section-card {
-  background: rgba(255,255,255,0.02);
-  border: 1px solid rgba(255,255,255,0.07);
+  background: var(--nx-card);
+  border: 1px solid var(--nx-line);
   border-radius: 1rem;
   padding: 1.5rem;
 }
 .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem; }
-.section-title { font-size: 1rem; font-weight: 700; color: #fff; margin: 0; }
-.section-link { font-size: 0.82rem; color: #9ccfff; text-decoration: none; }
+.section-title { font-size: 1rem; font-weight: 600; color: var(--nx-text); margin: 0; }
+.section-link { font-size: 0.82rem; color: var(--nx-text); text-decoration: none; }
 .section-link:hover { opacity: 0.8; }
 
 /* Empty */
@@ -184,39 +155,39 @@ export default {
   display: flex; flex-direction: column; align-items: center;
   gap: 0.75rem; padding: 2.5rem 1rem; text-align: center;
 }
-.empty-icon { font-size: 2.5rem; color: rgba(255,255,255,0.12); }
-.empty-text { font-size: 0.9rem; color: rgba(255,255,255,0.35); margin: 0; }
+.empty-icon { font-size: 2.5rem; color: var(--nx-muted); }
+.empty-text { font-size: 0.9rem; color: var(--nx-muted); margin: 0; }
 
 /* Reservas */
 .reservas-list { display: flex; flex-direction: column; gap: 0.65rem; }
 .reserva-item {
   display: flex; align-items: center; gap: 1rem;
   padding: 0.85rem 1rem;
-  background: rgba(255,255,255,0.025);
-  border: 1px solid rgba(255,255,255,0.06);
+  background: var(--nx-card);
+  border: 1px solid var(--nx-line);
   border-radius: 0.65rem;
   transition: background 0.2s;
 }
-.reserva-item:hover { background: rgba(156,207,255,0.05); }
+.reserva-item:hover { background: var(--nx-raised); }
 .reserva-icon {
   width: 36px; height: 36px;
-  background: rgba(156,207,255,0.1);
+  background: var(--nx-raised);
   border-radius: 0.5rem;
   display: flex; align-items: center; justify-content: center;
-  color: #9ccfff; flex-shrink: 0;
+  color: var(--nx-text); flex-shrink: 0;
 }
 .reserva-info { flex: 1; min-width: 0; }
-.reserva-consola { font-size: 0.875rem; font-weight: 600; color: #fff; margin: 0 0 0.15rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.reserva-fecha { font-size: 0.78rem; color: rgba(255,255,255,0.4); margin: 0; }
+.reserva-consola { font-size: 0.875rem; font-weight: 600; color: var(--nx-text); margin: 0 0 0.15rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.reserva-fecha { font-size: 0.78rem; color: var(--nx-muted); margin: 0; }
 
 .reserva-badge {
   padding: 0.2rem 0.65rem;
   border-radius: 2rem;
-  font-size: 0.72rem; font-weight: 600;
+  font-size: 0.75rem; font-weight: 600;
   white-space: nowrap; flex-shrink: 0;
 }
-.badge-pendiente  { background: rgba(240,255,195,0.12); color: #f0ffc3; }
-.badge-activa     { background: rgba(104,255,150,0.12); color: #6dffaa; }
-.badge-completada { background: rgba(156,207,255,0.12); color: #9ccfff; }
-.badge-cancelada  { background: rgba(255,107,107,0.12); color: #ff6b6b; }
+.badge-pendiente  { background: var(--nx-raised); color: var(--nx-text); }
+.badge-activa     { background: var(--nx-ok-soft); color: var(--nx-ok); }
+.badge-completada { background: var(--nx-raised); color: var(--nx-text); }
+.badge-cancelada  { background: var(--nx-danger-soft); color: var(--nx-danger); }
 </style>

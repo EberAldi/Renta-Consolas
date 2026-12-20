@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import Swal from 'sweetalert2'
+import Swal, { metodoPagoHtml, mostrarEstadoPago, nombreMetodo, qrPagoHtml } from '@/service/alerts'
 import api from '../../../../service/api.js'
 import { useAuthStore } from '../../../login/store/authStore.js'
 
@@ -58,12 +58,6 @@ export const usePosStore = defineStore('posSimple', {
           precio: Number(p.precio),
           categoria: p.categoria,
           stock: p.stock,
-          emoji:
-            p.categoria === 'comida'
-              ? '🍔'
-              : p.categoria === 'bebida'
-              ? '🥤'
-              : '🎮',
         }))
       } finally {
         this.cargando = false
@@ -118,17 +112,7 @@ export const usePosStore = defineStore('posSimple', {
 
         Swal.fire({
           title: 'Escanea el QR',
-          html: `
-            <div style="display:flex;flex-direction:column;align-items:center;gap:12px">
-              <img src="${data.qr}" style="width:240px;height:240px;object-fit:contain" />
-              <b style="font-size:24px">$${total}</b>
-              <a href="${data.initPoint}" target="_blank"
-                 style="color:#009ee3;font-weight:700;text-decoration:none">
-                Abrir Mercado Pago
-              </a>
-              <p id="estadoPago" style="font-size:13px;color:#666">Esperando pago...</p>
-            </div>
-          `,
+          html: qrPagoHtml({ qr: data.qr, initPoint: data.initPoint, total: total }),
           showConfirmButton: false,
           allowOutsideClick: false,
           allowEscapeKey: false,
@@ -141,16 +125,14 @@ export const usePosStore = defineStore('posSimple', {
                 if (s.estado === 'completado') {
                   pagoAprobado = true
                   clearInterval(intervalPago)
-                  const el = document.getElementById('estadoPago')
-                  if (el) el.innerHTML = `<span style="color:#10b981;font-weight:700">✅ Pago aprobado</span>`
+                  mostrarEstadoPago(true)
                   setTimeout(() => { Swal.close(); resolve(true) }, 1200)
                   return
                 }
 
                 if (ESTADOS_ERROR.includes(s.estado)) {
                   clearInterval(intervalPago)
-                  const el = document.getElementById('estadoPago')
-                  if (el) el.innerHTML = `<span style="color:#ef4444;font-weight:700">❌ Pago rechazado</span>`
+                  mostrarEstadoPago(false)
                   setTimeout(() => { Swal.close(); resolve(false) }, 1500)
                 }
               } catch (error) {
@@ -184,16 +166,7 @@ export const usePosStore = defineStore('posSimple', {
           let seleccionado = false
           Swal.fire({
             title: 'Método de pago',
-            html: `
-              <div style="display:flex;flex-direction:column;gap:12px;margin-top:15px">
-                <button id="btn-efectivo" style="border:none;background:#10b981;color:white;padding:14px;border-radius:12px;font-size:16px;font-weight:700;cursor:pointer">
-                  💵 Efectivo
-                </button>
-                <button id="btn-qr" style="border:none;background:#009ee3;color:white;padding:14px;border-radius:12px;font-size:16px;font-weight:700;cursor:pointer">
-                  📱 QR Mercado Pago
-                </button>
-              </div>
-            `,
+            html: metodoPagoHtml,
             showConfirmButton: false,
             showCloseButton: true,
             didOpen: () => {
@@ -236,8 +209,8 @@ export const usePosStore = defineStore('posSimple', {
           icon: 'success',
           title: 'Venta realizada',
           html: `
-            <div style="font-size:14px">
-              Método: <b>${metodoPago === 'efectivo' ? '💵 Efectivo' : '📱 Mercado Pago'}</b>
+            <div>
+              Método: <b>${nombreMetodo(metodoPago)}</b>
               <br><br>
               Total: <b>$${total}</b>
               ${this.sesionActual ? `<br><br>Sesión: <b>${this.sesionActual.nombre}</b>` : ''}

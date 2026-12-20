@@ -3,19 +3,16 @@
 
     <!-- Título -->
     <header class="mb-4">
-      <h2 class="fw-bold mb-1" style="color: #685aff">
-        <font-awesome-icon icon="shopping-cart" class="me-2" />
-        Pago con QR
-      </h2>
-      <p class="text-secondary small mb-0">Escanea el código QR con tu app de Mercado Pago</p>
+      <h1 style="color: var(--nx-text)">Pago con QR</h1>
+      <p class="text-body-secondary small mb-0">Escanea el código QR con tu app de Mercado Pago</p>
     </header>
 
     <!-- PASO 1: Formulario para generar el QR -->
-    <section v-if="!qrData" class="bg-white rounded-4 shadow-sm p-4 mb-4">
-      <h5 class="fw-semibold mb-3" style="color: #685aff">Detalle del pago</h5>
+    <section v-if="!qrData" class="rounded-4 p-4 mb-4">
+      <h5 class="fw-semibold mb-3" style="color: var(--nx-text)">Detalle del pago</h5>
 
       <div class="mb-3">
-        <label class="form-label text-secondary fw-medium small">Descripción</label>
+        <label class="form-label text-body-secondary fw-medium small">Descripción</label>
         <input
           v-model="form.description"
           type="text"
@@ -26,7 +23,7 @@
       </div>
 
       <div class="mb-3">
-        <label class="form-label text-secondary fw-medium small">Monto (MXN)</label>
+        <label class="form-label text-body-secondary fw-medium small">Monto (MXN)</label>
         <div class="input-group">
           <span class="input-group-text">$</span>
           <input
@@ -41,7 +38,7 @@
       </div>
 
       <div class="mb-4">
-        <label class="form-label text-secondary fw-medium small">Referencia (opcional)</label>
+        <label class="form-label text-body-secondary fw-medium small">Referencia (opcional)</label>
         <input
           v-model="form.externalReference"
           type="text"
@@ -54,7 +51,7 @@
       <div class="d-grid">
         <button
           class="btn text-white fw-semibold py-2 d-flex justify-content-center align-items-center gap-2"
-          style="background: #685aff"
+          style="background: var(--nx-accent)"
           :disabled="isLoading || !form.amount || !form.description"
           @click="generarQR"
         >
@@ -68,7 +65,7 @@
     </section>
 
     <!-- PASO 2: QR generado -->
-    <section v-if="qrData" class="bg-white rounded-4 shadow-sm p-4 mb-4 text-center">
+    <section v-if="qrData" class="rounded-4 p-4 mb-4 text-center">
 
       <!-- Estado del pago -->
       <div
@@ -81,7 +78,7 @@
 
       <!-- QR Image -->
       <div class="d-flex justify-content-center mb-4">
-        <div class="p-3 rounded-4 shadow-sm border" style="background: #fff; display: inline-block">
+        <div class="p-3 rounded-4 border" style="background: var(--nx-card); display: inline-block">
           <img
             v-if="qrData.qr_data"
             :src="`https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(qrData.qr_data)}`"
@@ -104,11 +101,11 @@
 
       <!-- Info del pago -->
       <p class="fw-semibold fs-5 mb-1" style="color: #333">{{ qrData.description ?? form.description }}</p>
-      <p class="fw-bold fs-3 mb-3" style="color: #685aff">
+      <p class="fw-semibold fs-3 mb-3" style="color: var(--nx-text)">
         ${{ (qrData.amount ?? form.amount).toLocaleString('es-MX', { minimumFractionDigits: 2 }) }} MXN
       </p>
 
-      <p class="text-secondary small mb-4">
+      <p class="text-body-secondary small mb-4">
         <font-awesome-icon icon="clock" class="me-1" />
         Esperando pago... (se actualiza automáticamente)
       </p>
@@ -120,7 +117,7 @@
           <path d="M8 16c0-4.418 3.582-8 8-8s8 3.582 8 8" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
           <circle cx="16" cy="16" r="2.5" fill="#fff"/>
         </svg>
-        <span class="small text-secondary">Pago seguro con <strong>Mercado Pago</strong></span>
+        <span class="small text-body-secondary">Pago seguro con <strong>Mercado Pago</strong></span>
       </div>
 
       <!-- Acciones -->
@@ -133,7 +130,7 @@
         </button>
         <button
           class="btn btn-sm px-3 text-white"
-          style="background: #685aff"
+          style="background: var(--nx-accent)"
           :disabled="verificando"
           @click="verificarEstado"
         >
@@ -182,9 +179,9 @@ export default {
   computed: {
     estadoTexto() {
       const map = {
-        pendiente: '⏳ Esperando pago',
-        aprobado: '✅ Pago aprobado',
-        rechazado: '❌ Pago rechazado',
+        pendiente: 'Esperando pago',
+        aprobado: 'Pago aprobado',
+        rechazado: 'Pago rechazado',
       }
       return map[this.estado] ?? 'Desconocido'
     },

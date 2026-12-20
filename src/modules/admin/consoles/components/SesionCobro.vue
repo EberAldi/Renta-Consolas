@@ -8,7 +8,8 @@
     >
 
       <div
-        class="modal-box bg-white rounded-4 p-4"
+        class="modal-box rounded-4 p-4"
+        style="background: var(--nx-card); border: 1px solid var(--nx-line)"
       >
 
         <div
@@ -17,11 +18,11 @@
 
           <div>
 
-            <h4 class="fw-black mb-0">
+            <h4 class="fw-semibold mb-0">
               Cobrar sesión
             </h4>
 
-            <p class="text-secondary mb-0">
+            <p class="text-body-secondary mb-0">
               {{ sesion.consola.nombre }}
             </p>
 
@@ -30,8 +31,8 @@
           <button
             class="btn btn-sm btn-outline-secondary"
             @click="$emit('close')"
-          >
-            ✕
+           aria-label="Cerrar">
+            <font-awesome-icon icon="xmark" />
           </button>
 
         </div>
@@ -58,13 +59,13 @@
           <hr>
 
           <div class="d-flex justify-content-between">
-            <span class="fw-black">
+            <span class="fw-semibold">
               Total
             </span>
 
             <span
-              class="fw-black fs-4"
-              style="color:#685aff"
+              class="fw-semibold fs-4"
+              style="color:var(--nx-text)"
             >
               ${{ total }}
             </span>
@@ -78,12 +79,12 @@
           class="text-center mb-4"
         >
 
-          <img
+          <img alt="Código QR de pago"
             :src="qrLink"
             style="width:220px"
           >
 
-          <p class="small text-secondary mt-2">
+          <p class="small text-body-secondary mt-2">
             Escanea para pagar
           </p>
 
@@ -215,7 +216,7 @@ async function generarQR() {
 .modal-backdrop{
   position:fixed;
   inset:0;
-  background:rgba(0,0,0,.6);
+  background:rgba(0, 0, 0, 0.68);
   display:flex;
   align-items:center;
   justify-content:center;

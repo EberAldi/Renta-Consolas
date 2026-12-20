@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import Swal from 'sweetalert2'
+import Swal from '@/service/alerts'
 import api from '../../../../service/api.js'
 
 export const useConsolasStore = defineStore('consolas', {
@@ -29,10 +29,10 @@ export const useConsolasStore = defineStore('consolas', {
     },
     colorEstado: () => (estado) =>
       ({
-        disponible:    { bg: '#d1fae5', text: '#22c55e', barra: '#22c55e' },
-        ocupada:       { bg: '#fee2e2', text: '#ef4444', barra: '#ef4444' },
-        mantenimiento: { bg: '#fef9c3', text: '#eab308', barra: '#eab308' },
-      }[estado] ?? { bg: '#f3f4f6', text: '#6b7280', barra: '#6b7280' }),
+        disponible:    { bg: 'var(--nx-ok-soft)', text: 'var(--nx-ok)', barra: 'var(--nx-ok)' },
+        ocupada:       { bg: 'var(--nx-danger-soft)', text: 'var(--nx-danger)', barra: 'var(--nx-danger)' },
+        mantenimiento: { bg: 'var(--nx-raised)', text: 'var(--nx-text-2)', barra: 'var(--nx-muted)' },
+      }[estado] ?? { bg: 'var(--nx-raised)', text: 'var(--nx-text-2)', barra: 'var(--nx-muted)' }),
   },
 
   actions: {
@@ -127,7 +127,6 @@ async crearConsola(payload, controles = []) {
         text: 'Esta acción no se puede deshacer',
         icon: 'warning',
         showCancelButton: true,
-        confirmButtonColor: '#ef4444',
         confirmButtonText: 'Eliminar',
         cancelButtonText: 'Cancelar',
       })

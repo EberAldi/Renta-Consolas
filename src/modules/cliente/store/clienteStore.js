@@ -1,8 +1,7 @@
 import { defineStore } from 'pinia'
-import Swal from 'sweetalert2'
+import Swal from '@/service/alerts'
 import api from '@/service/api.js'
 
-const SWAL_DARK = { background: '#12122a', color: '#fff', confirmButtonColor: '#9ccfff' }
 
 export const useClienteStore = defineStore('cliente', {
   state: () => ({
@@ -49,7 +48,7 @@ export const useClienteStore = defineStore('cliente', {
         router.push('/cliente/inicio')
       } catch (error) {
         console.error(error)
-        Swal.fire({ icon: 'error', title: 'Error', text: 'Credenciales incorrectas', ...SWAL_DARK })
+        Swal.fire({ icon: 'error', title: 'Error', text: error.response ? 'Correo o contraseña incorrectos' : 'No hay conexión con el servidor' })
       } finally {
         this.isLoading = false
       }
@@ -65,9 +64,8 @@ export const useClienteStore = defineStore('cliente', {
         this.isAuthenticated = true
         Swal.fire({
           icon: 'success',
-          title: '¡Cuenta creada!',
-          text: 'Bienvenido a Kairo Gaming',
-          ...SWAL_DARK,
+          title: 'Cuenta creada',
+          text: 'Bienvenido a NXSUS Gaming',
           timer: 2000,
           showConfirmButton: false,
         })
@@ -78,7 +76,6 @@ export const useClienteStore = defineStore('cliente', {
           icon: 'error',
           title: 'Error al registrarse',
           text: error?.response?.data?.message ?? 'No se pudo crear la cuenta',
-          ...SWAL_DARK,
         })
       } finally {
         this.isLoading = false
@@ -90,11 +87,8 @@ export const useClienteStore = defineStore('cliente', {
         icon: 'question',
         title: '¿Cerrar sesión?',
         showCancelButton: true,
-        confirmButtonColor: '#9ccfff',
-        cancelButtonColor: '#EF4444',
         confirmButtonText: 'Sí, salir',
         cancelButtonText: 'Cancelar',
-        ...SWAL_DARK,
       }).then((result) => {
         if (result.isConfirmed) {
           localStorage.removeItem('clienteToken')
@@ -126,9 +120,8 @@ export const useClienteStore = defineStore('cliente', {
         await this.fetchReservaciones()
         Swal.fire({
           icon: 'success',
-          title: '¡Reserva creada!',
+          title: 'Reserva creada',
           text: 'Tu sesión ha sido reservada',
-          ...SWAL_DARK,
           timer: 2000,
           showConfirmButton: false,
         })
@@ -139,7 +132,6 @@ export const useClienteStore = defineStore('cliente', {
           icon: 'error',
           title: 'Error',
           text: error?.response?.data?.message ?? 'No se pudo crear la reserva',
-          ...SWAL_DARK,
         })
         return false
       } finally {
@@ -155,13 +147,12 @@ export const useClienteStore = defineStore('cliente', {
           icon: 'success',
           title: 'Reserva cancelada',
           text: 'Tu reserva ha sido cancelada correctamente',
-          ...SWAL_DARK,
           timer: 1800,
           showConfirmButton: false,
         })
       } catch (error) {
         console.error(error)
-        Swal.fire({ icon: 'error', title: 'Error', text: 'No se pudo cancelar la reserva', ...SWAL_DARK })
+        Swal.fire({ icon: 'error', title: 'Error', text: 'No se pudo cancelar la reserva' })
       }
     },
 
@@ -217,7 +208,6 @@ export const useClienteStore = defineStore('cliente', {
           icon: 'error',
           title: 'No se pudo canjear',
           text: error?.response?.data?.message ?? 'Puntos insuficientes o producto sin stock',
-          ...SWAL_DARK,
         })
         return null
       }

@@ -12,9 +12,6 @@
         <p class="balance-value">{{ store.puntos }} <span class="balance-unit">pts</span></p>
         <p class="balance-hint">Equivalente a ${{ (store.puntos * 0.1).toFixed(2) }} MXN en descuentos</p>
       </div>
-      <div class="balance-icon">
-        <font-awesome-icon icon="tag" />
-      </div>
     </section>
 
     <!-- How to earn -->
@@ -41,12 +38,12 @@
     <!-- Canjear puntos -->
     <section class="section-card mb-4">
       <h2 class="section-title mb-1">Canjear puntos</h2>
-      <p class="mb-3" style="font-size: 0.82rem; color: rgba(255,255,255,0.4)">
+      <p class="mb-3" style="font-size: 0.82rem; color: var(--nx-muted)">
         Productos disponibles para canjear con tus puntos acumulados
       </p>
 
       <div v-if="isLoadingCanjes" class="empty-state">
-        <div class="spinner-border" style="color: #9ccfff; width: 1.5rem; height: 1.5rem;" />
+        <div class="spinner-border" style="color: var(--nx-text); width: 1.5rem; height: 1.5rem;" />
       </div>
 
       <div v-else-if="store.productosCanjeables.length === 0" class="empty-state">
@@ -62,7 +59,7 @@
           :class="{ 'canje-card--disabled': store.puntos < p.costoEnPuntos }"
         >
           <div class="canje-emoji">
-            {{ p.categoria === 'comida' ? '🍔' : p.categoria === 'bebida' ? '🥤' : '🎮' }}
+            <font-awesome-icon :icon="p.categoria === 'comida' ? 'hamburger' : p.categoria === 'bebida' ? 'wine-bottle' : 'gamepad'" />
           </div>
           <div class="canje-info">
             <p class="canje-nombre">{{ p.nombre }}</p>
@@ -90,7 +87,7 @@
       <h2 class="section-title mb-3">Historial de puntos</h2>
 
       <div v-if="isLoading" class="empty-state">
-        <div class="spinner-border" style="color: #9ccfff; width: 1.5rem; height: 1.5rem;" />
+        <div class="spinner-border" style="color: var(--nx-text); width: 1.5rem; height: 1.5rem;" />
       </div>
 
       <div v-else-if="store.historialPuntos.length === 0" class="empty-state">
@@ -123,11 +120,11 @@
       <div v-if="canjeResult" class="canje-modal-backdrop" @click.self="cerrarCanjeResult">
         <div class="canje-modal">
           <div class="canje-modal-header">
-            <p class="mb-0 fw-black" style="color: #6dffaa; font-size: 1rem">¡Canje exitoso!</p>
-            <button class="canje-modal-close" @click="cerrarCanjeResult">✕</button>
+            <p class="mb-0 fw-semibold" style="color: var(--nx-ok); font-size: 1rem">Canje listo</p>
+            <button class="canje-modal-close" aria-label="Cerrar" @click="cerrarCanjeResult"><font-awesome-icon icon="xmark" /></button>
           </div>
           <div class="canje-modal-body">
-            <p style="color: rgba(255,255,255,0.5); font-size: 0.82rem; text-align: center; margin: 0 0 1rem">
+            <p style="color: var(--nx-text-2); font-size: 0.82rem; text-align: center; margin: 0 0 1rem">
               Muestra este QR o el código al empleado del mostrador
             </p>
 
@@ -141,8 +138,8 @@
               {{ canjeResult.canjeCodigo }}
             </div>
 
-            <p style="color: rgba(255,255,255,0.3); font-size: 0.75rem; text-align: center; margin: 0.5rem 0 0">
-              Puntos usados: <strong style="color: #f0ffc3">{{ canjeResult.puntosUsados }} pts</strong>
+            <p style="color: var(--nx-muted); font-size: 0.75rem; text-align: center; margin: 0.5rem 0 0">
+              Puntos usados: <strong style="color: var(--nx-text)">{{ canjeResult.puntosUsados }} pts</strong>
             </p>
           </div>
           <div class="canje-modal-footer">
@@ -204,65 +201,65 @@ export default {
 </script>
 
 <style scoped>
-.page-title { font-size: 1.6rem; font-weight: 800; color: #fff; margin: 0 0 0.3rem; }
-.page-sub   { font-size: 0.9rem; color: rgba(255,255,255,0.4); margin: 0; }
+.page-title { font-size: 1.6rem; font-weight: 600; color: var(--nx-text); margin: 0 0 0.3rem; }
+.page-sub   { font-size: 0.9rem; color: var(--nx-muted); margin: 0; }
 
 /* Balance hero */
 .balance-hero {
   display: flex; align-items: center; justify-content: space-between;
   padding: 2rem 2.25rem;
-  background: linear-gradient(135deg, rgba(240,255,195,0.08) 0%, rgba(104,90,255,0.1) 100%);
-  border: 1px solid rgba(240,255,195,0.2);
+  background: var(--nx-card);
+  border: 1px solid var(--nx-line);
   border-radius: 1rem;
 }
-.balance-label { font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.08em; color: rgba(255,255,255,0.45); margin: 0 0 0.4rem; }
-.balance-value { font-size: 3.5rem; font-weight: 900; color: #f0ffc3; line-height: 1; margin: 0 0 0.5rem; }
+.balance-label { font-size: 0.82rem; color: var(--nx-text-2); margin: 0 0 0.4rem; }
+.balance-value { font-size: 3.5rem; font-weight: 600; color: var(--nx-text); line-height: 1; margin: 0 0 0.5rem; }
 .balance-unit  { font-size: 1.5rem; font-weight: 600; opacity: 0.7; }
-.balance-hint  { font-size: 0.82rem; color: rgba(255,255,255,0.4); margin: 0; }
+.balance-hint  { font-size: 0.82rem; color: var(--nx-muted); margin: 0; }
 .balance-icon  {
-  font-size: 4rem; color: rgba(240,255,195,0.15);
+  font-size: 4rem; color: var(--nx-text);
   flex-shrink: 0;
 }
 
 /* How to earn */
-.section-title { font-size: 1rem; font-weight: 700; color: #fff; margin: 0; }
+.section-title { font-size: 1rem; font-weight: 600; color: var(--nx-text); margin: 0; }
 .how-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.85rem; }
 .how-card {
   display: flex; gap: 0.85rem; align-items: flex-start;
   padding: 1.1rem 1.25rem;
-  background: rgba(255,255,255,0.025);
-  border: 1px solid rgba(255,255,255,0.07);
+  background: var(--nx-card);
+  border: 1px solid var(--nx-line);
   border-radius: 0.75rem;
 }
 .how-icon {
   width: 36px; height: 36px;
-  background: rgba(240,255,195,0.1); border-radius: 0.5rem;
+  background: var(--nx-raised); border-radius: 0.5rem;
   display: flex; align-items: center; justify-content: center;
-  color: #f0ffc3; flex-shrink: 0;
+  color: var(--nx-text); flex-shrink: 0;
 }
-.how-title { font-size: 0.875rem; font-weight: 700; color: #fff; margin: 0 0 0.25rem; }
-.how-desc  { font-size: 0.8rem; color: rgba(255,255,255,0.45); margin: 0; line-height: 1.5; }
-.how-desc strong { color: #f0ffc3; }
+.how-title { font-size: 0.875rem; font-weight: 600; color: var(--nx-text); margin: 0 0 0.25rem; }
+.how-desc  { font-size: 0.8rem; color: var(--nx-text-2); margin: 0; line-height: 1.5; }
+.how-desc strong { color: var(--nx-text); }
 
 /* Section card */
 .section-card {
-  background: rgba(255,255,255,0.02);
-  border: 1px solid rgba(255,255,255,0.07);
+  background: var(--nx-card);
+  border: 1px solid var(--nx-line);
   border-radius: 1rem;
   padding: 1.5rem;
 }
 
 /* Empty */
 .empty-state { display: flex; flex-direction: column; align-items: center; gap: 0.75rem; padding: 3rem 1rem; }
-.empty-icon  { font-size: 2.5rem; color: rgba(255,255,255,0.1); }
-.empty-text  { font-size: 0.9rem; color: rgba(255,255,255,0.35); margin: 0; }
+.empty-icon  { font-size: 2.5rem; color: var(--nx-muted); }
+.empty-text  { font-size: 0.9rem; color: var(--nx-muted); margin: 0; }
 
 /* History */
 .historial-list { display: flex; flex-direction: column; }
 .historial-row {
   display: flex; align-items: center; justify-content: space-between; gap: 1rem;
   padding: 0.85rem 0;
-  border-bottom: 1px solid rgba(255,255,255,0.05);
+  border-bottom: 1px solid var(--nx-line);
 }
 .historial-row:last-child { border-bottom: none; }
 .historial-left { display: flex; align-items: center; gap: 0.85rem; }
@@ -272,15 +269,15 @@ export default {
   display: flex; align-items: center; justify-content: center;
   flex-shrink: 0;
 }
-.tipo-sesion  { background: rgba(109,255,170,0.12); color: #6dffaa; }
-.tipo-pago    { background: rgba(156,207,255,0.12); color: #9ccfff; }
-.tipo-venta   { background: rgba(104,90,255,0.15);  color: #b5aaff; }
-.tipo-canje   { background: rgba(255,107,107,0.12); color: #ff6b6b; }
-.historial-concepto { font-size: 0.875rem; font-weight: 600; color: #fff; margin: 0 0 0.1rem; }
-.historial-fecha    { font-size: 0.75rem; color: rgba(255,255,255,0.35); margin: 0; }
-.historial-pts { font-size: 0.9rem; font-weight: 700; white-space: nowrap; }
-.pts-plus  { color: #6dffaa; }
-.pts-minus { color: #ff6b6b; }
+.tipo-sesion  { background: var(--nx-ok-soft); color: var(--nx-ok); }
+.tipo-pago    { background: var(--nx-raised); color: var(--nx-text); }
+.tipo-venta   { background: var(--nx-raised);  color: var(--nx-text); }
+.tipo-canje   { background: var(--nx-danger-soft); color: var(--nx-danger); }
+.historial-concepto { font-size: 0.875rem; font-weight: 600; color: var(--nx-text); margin: 0 0 0.1rem; }
+.historial-fecha    { font-size: 0.75rem; color: var(--nx-muted); margin: 0; }
+.historial-pts { font-size: 0.9rem; font-weight: 600; white-space: nowrap; }
+.pts-plus  { color: var(--nx-ok); }
+.pts-minus { color: var(--nx-danger); }
 
 /* Canjes */
 .canjes-grid {
@@ -293,14 +290,14 @@ export default {
   align-items: center;
   gap: 0.85rem;
   padding: 0.85rem 1rem;
-  background: rgba(255,255,255,0.03);
-  border: 1px solid rgba(240,255,195,0.12);
+  background: var(--nx-card);
+  border: 1px solid var(--nx-line);
   border-radius: 0.75rem;
   transition: background 0.15s, border-color 0.15s;
 }
 .canje-card:hover:not(.canje-card--disabled) {
-  background: rgba(240,255,195,0.05);
-  border-color: rgba(240,255,195,0.25);
+  background: var(--nx-raised);
+  border-color: var(--nx-line);
 }
 .canje-card--disabled {
   opacity: 0.5;
@@ -317,8 +314,8 @@ export default {
 }
 .canje-nombre {
   font-size: 0.875rem;
-  font-weight: 700;
-  color: #fff;
+  font-weight: 600;
+  color: var(--nx-text);
   margin: 0 0 0.15rem;
   white-space: nowrap;
   overflow: hidden;
@@ -326,7 +323,7 @@ export default {
 }
 .canje-stock {
   font-size: 0.75rem;
-  color: rgba(255,255,255,0.35);
+  color: var(--nx-muted);
   margin: 0;
 }
 .canje-right {
@@ -338,25 +335,25 @@ export default {
 }
 .canje-costo {
   font-size: 0.82rem;
-  font-weight: 700;
-  color: #f0ffc3;
+  font-weight: 600;
+  color: var(--nx-text);
   margin: 0;
 }
 .btn-canjear {
-  background: rgba(240,255,195,0.12);
-  border: 1px solid rgba(240,255,195,0.3);
+  background: var(--nx-raised);
+  border: 1px solid var(--nx-line);
   border-radius: 0.5rem;
-  color: #f0ffc3;
+  color: var(--nx-text);
   font-size: 0.78rem;
-  font-weight: 700;
+  font-weight: 600;
   padding: 0.3rem 0.75rem;
   cursor: pointer;
   transition: background 0.2s, border-color 0.2s;
   white-space: nowrap;
 }
 .btn-canjear:hover:not(:disabled) {
-  background: rgba(240,255,195,0.22);
-  border-color: rgba(240,255,195,0.5);
+  background: var(--nx-raised);
+  border-color: var(--nx-line);
 }
 .btn-canjear:disabled {
   cursor: not-allowed;
@@ -366,8 +363,7 @@ export default {
 /* Canje result modal */
 .canje-modal-backdrop {
   position: fixed; inset: 0;
-  background: rgba(0,0,0,0.65);
-  backdrop-filter: blur(6px);
+  background: rgba(0, 0, 0, 0.68);
   z-index: 1060;
   display: flex; align-items: center; justify-content: center;
   padding: 1rem;
@@ -375,20 +371,20 @@ export default {
 .canje-modal {
   width: 100%;
   max-width: 360px;
-  background: #12122a;
-  border: 1px solid rgba(109,255,170,0.2);
+  background: var(--nx-card);
+  border: 1px solid var(--nx-ok-line);
   border-radius: 1.25rem;
   overflow: hidden;
 }
 .canje-modal-header {
   display: flex; align-items: center; justify-content: space-between;
   padding: 1rem 1.25rem;
-  background: rgba(109,255,170,0.07);
-  border-bottom: 1px solid rgba(109,255,170,0.12);
+  background: var(--nx-ok-soft);
+  border-bottom: 1px solid var(--nx-ok-line);
 }
 .canje-modal-close {
-  background: rgba(255,255,255,0.07); border: none;
-  border-radius: 0.4rem; color: rgba(255,255,255,0.4);
+  background: var(--nx-raised); border: none;
+  border-radius: 0.4rem; color: var(--nx-muted);
   font-size: 0.8rem; padding: 0.2rem 0.55rem; cursor: pointer;
 }
 .canje-modal-body {
@@ -396,7 +392,7 @@ export default {
   display: flex; flex-direction: column; align-items: center;
 }
 .canje-qr-wrap {
-  background: #fff;
+  background: var(--nx-card);
   border-radius: 0.75rem;
   padding: 0.75rem;
   display: inline-flex;
@@ -407,31 +403,31 @@ export default {
   object-fit: contain; display: block;
 }
 .canje-codigo {
-  font-size: 2rem; font-weight: 900;
-  letter-spacing: 0.18em;
-  color: #f0ffc3;
-  background: rgba(240,255,195,0.07);
-  border: 1px solid rgba(240,255,195,0.2);
+  font-size: 2rem; font-weight: 600;
+ 
+  color: var(--nx-text);
+  background: var(--nx-raised);
+  border: 1px solid var(--nx-line);
   border-radius: 0.75rem;
   padding: 0.5rem 1.5rem;
 }
 .canje-modal-footer {
   padding: 1rem 1.25rem;
-  border-top: 1px solid rgba(255,255,255,0.06);
+  border-top: 1px solid var(--nx-line);
 }
 .btn-canje-ok {
   width: 100%;
-  background: rgba(109,255,170,0.15);
-  border: 1px solid rgba(109,255,170,0.3);
+  background: var(--nx-ok-soft);
+  border: 1px solid var(--nx-ok-line);
   border-radius: 0.75rem;
-  color: #6dffaa;
-  font-weight: 700;
+  color: var(--nx-ok);
+  font-weight: 600;
   font-size: 0.9rem;
   padding: 0.7rem;
   cursor: pointer;
   transition: background 0.2s;
 }
-.btn-canje-ok:hover { background: rgba(109,255,170,0.25); }
+.btn-canje-ok:hover { background: var(--nx-ok-soft); }
 
 .modal-fade-enter-active, .modal-fade-leave-active { transition: opacity 0.2s; }
 .modal-fade-enter-from, .modal-fade-leave-to { opacity: 0; }

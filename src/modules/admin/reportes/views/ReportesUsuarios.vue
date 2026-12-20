@@ -4,18 +4,14 @@
     <!-- Header -->
     <header class="d-flex align-items-center justify-content-between flex-wrap gap-3">
       <div>
-        <h1 class="fw-black fs-4 mb-0 d-flex align-items-center gap-3" style="color: #fff">
-          <div class="rounded-3 d-flex align-items-center justify-content-center"
-               style="background: #685aff; width: 40px; height: 40px; flex-shrink: 0">
-            <font-awesome-icon icon="medal" class="text-white small" />
-          </div>
-          Reporte de Usuarios
+        <h1 class="fw-semibold fs-4 mb-0 d-flex align-items-center gap-3" style="color: var(--nx-text)">
+          Reporte de usuarios
         </h1>
-        <p class="small mt-1 mb-0" style="color: rgba(255,255,255,0.4)">Puntos acumulados y detalle de sesiones</p>
+        <p class="small mt-1 mb-0" style="color: var(--nx-muted)">Puntos acumulados y detalle de sesiones</p>
       </div>
       <button
-        class="btn btn-sm fw-bold d-flex align-items-center gap-2"
-        style="background: rgba(104,90,255,0.15); color: #685aff; border: 1px solid rgba(104,90,255,0.3)"
+        class="btn btn-sm fw-semibold d-flex align-items-center gap-2"
+        style="background: var(--nx-raised); color: var(--nx-text); border: 1px solid var(--nx-line)"
         @click="cargar"
       >
         <font-awesome-icon icon="history" />
@@ -28,25 +24,25 @@
       <div class="col-6 col-lg-3">
         <div class="stat-card">
           <p class="stat-label">Clientes</p>
-          <p class="stat-value" style="color: #685aff">{{ store.rankingClientes.length }}</p>
+          <p class="stat-value" style="color: var(--nx-text)">{{ store.rankingClientes.length }}</p>
         </div>
       </div>
       <div class="col-6 col-lg-3">
         <div class="stat-card">
           <p class="stat-label">Puntos totales</p>
-          <p class="stat-value" style="color: #f0ffc3">{{ totalPuntos }}</p>
+          <p class="stat-value" style="color: var(--nx-text)">{{ totalPuntos }}</p>
         </div>
       </div>
       <div class="col-6 col-lg-3">
         <div class="stat-card">
           <p class="stat-label">Promedio puntos</p>
-          <p class="stat-value" style="color: #9ccfff">{{ promedioPuntos }}</p>
+          <p class="stat-value" style="color: var(--nx-text)">{{ promedioPuntos }}</p>
         </div>
       </div>
       <div class="col-6 col-lg-3">
         <div class="stat-card">
           <p class="stat-label">Sesiones totales</p>
-          <p class="stat-value" style="color: #6dffaa">{{ store.sesionesDetalle.length }}</p>
+          <p class="stat-value" style="color: var(--nx-ok)">{{ store.sesionesDetalle.length }}</p>
         </div>
       </div>
     </div>
@@ -54,8 +50,8 @@
     <!-- Ranking -->
     <section class="tabla-section">
       <header class="px-4 py-3 d-flex align-items-center justify-content-between"
-              style="border-bottom: 1px solid rgba(255,255,255,0.07)">
-        <h2 class="fw-black fs-6 mb-0" style="color: #fff">Ranking de puntos</h2>
+              style="border-bottom: 1px solid var(--nx-line)">
+        <h2 class="fw-semibold fs-6 mb-0" style="color: var(--nx-text)">Ranking de puntos</h2>
         <span class="badge-info">{{ store.rankingClientes.length }} clientes</span>
       </header>
       <div class="table-responsive">
@@ -79,14 +75,11 @@
           <tbody v-else>
             <tr v-for="(cliente, i) in rankingOrdenado" :key="cliente.id" class="tabla-row">
               <td class="td-cell">
-                <span v-if="i === 0" class="pos-badge" style="background: rgba(255,215,0,0.15); color: #ffd700; border-color: rgba(255,215,0,0.3)">🥇 1</span>
-                <span v-else-if="i === 1" class="pos-badge" style="background: rgba(192,192,192,0.12); color: #c0c0c0; border-color: rgba(192,192,192,0.3)">🥈 2</span>
-                <span v-else-if="i === 2" class="pos-badge" style="background: rgba(205,127,50,0.12); color: #cd7f32; border-color: rgba(205,127,50,0.3)">🥉 3</span>
-                <span v-else class="td-muted font-monospace" style="font-size: 0.8rem">{{ i + 1 }}</span>
+                <span :class="i < 3 ? 'fw-semibold' : 'td-muted'">{{ i + 1 }}</span>
               </td>
               <td class="td-cell">
                 <div class="d-flex align-items-center gap-2">
-                  <img v-if="cliente.avatar" :src="cliente.avatar" width="28" height="28"
+                  <img alt="" v-if="cliente.avatar" :src="cliente.avatar" width="28" height="28"
                        class="rounded-circle" style="object-fit: cover; flex-shrink: 0" />
                   <div v-else class="avatar-placeholder">{{ (cliente.nombre ?? '?')[0].toUpperCase() }}</div>
                   <p class="fw-semibold small mb-0 td-primary">{{ cliente.nombre }}</p>
@@ -98,7 +91,7 @@
               </td>
               <td class="td-cell">
                 <span class="puntos-badge">
-                  <font-awesome-icon icon="star" style="font-size: 0.65rem" />
+                  <font-awesome-icon icon="star" style="font-size: 0.75rem" />
                   {{ cliente.puntosAcumulados ?? 0 }}
                 </span>
               </td>
@@ -114,8 +107,8 @@
     <!-- Sesiones detalle -->
     <section class="tabla-section">
       <header class="px-4 py-3 d-flex align-items-center justify-content-between"
-              style="border-bottom: 1px solid rgba(255,255,255,0.07)">
-        <h2 class="fw-black fs-6 mb-0" style="color: #fff">Detalle de sesiones</h2>
+              style="border-bottom: 1px solid var(--nx-line)">
+        <h2 class="fw-semibold fs-6 mb-0" style="color: var(--nx-text)">Detalle de sesiones</h2>
         <span class="badge-info">{{ store.sesionesDetalle.length }} sesiones</span>
       </header>
       <div class="table-responsive">
@@ -140,10 +133,10 @@
           </tbody>
           <tbody v-else>
             <tr v-for="sesion in store.sesionesDetalle" :key="sesion.id" class="tabla-row">
-              <td class="td-cell font-monospace td-muted" style="font-size: 0.75rem">#{{ sesion.id }}</td>
+              <td class="td-cell  td-muted" style="font-size: 0.75rem">#{{ sesion.id }}</td>
               <td class="td-cell">
                 <p class="fw-semibold small mb-0 td-primary">{{ sesion.cliente?.nombre ?? '—' }}</p>
-                <p class="mb-0 td-muted" style="font-size: 0.72rem">{{ sesion.cliente?.email ?? '' }}</p>
+                <p class="mb-0 td-muted" style="font-size: 0.75rem">{{ sesion.cliente?.email ?? '' }}</p>
               </td>
               <td class="td-cell td-accent fw-semibold">{{ sesion.consola?.nombre ?? '—' }}</td>
               <td class="td-cell td-secondary" style="font-size: 0.82rem">{{ sesion.empleado?.nombre ?? '—' }}</td>
@@ -211,73 +204,72 @@ export default {
 
 <style scoped>
 .stat-card {
-  background: rgba(255,255,255,0.03);
-  border: 1px solid rgba(255,255,255,0.07);
+  background: var(--nx-card);
+  border: 1px solid var(--nx-line);
   border-radius: 1rem;
   padding: 1.25rem 1.5rem;
 }
 .stat-label {
-  font-size: 0.75rem; font-weight: 600; text-transform: uppercase;
-  letter-spacing: 0.05em; color: rgba(255,255,255,0.4); margin: 0 0 0.4rem;
+  font-size: 0.75rem; font-weight: 600; 
+  color: var(--nx-muted); margin: 0 0 0.4rem;
 }
-.stat-value { font-size: 1.75rem; font-weight: 900; margin: 0; line-height: 1; }
+.stat-value { font-size: 1.75rem; font-weight: 600; margin: 0; line-height: 1; }
 
 .tabla-section {
-  background: rgba(255,255,255,0.025);
-  border: 1px solid rgba(255,255,255,0.08);
+  background: var(--nx-card);
+  border: 1px solid var(--nx-line);
   border-radius: 1rem;
   overflow: hidden;
 }
 .tabla-section table {
   --bs-table-bg: transparent;
-  --bs-table-color: #fff;
-  --bs-table-border-color: rgba(255,255,255,0.05);
+  --bs-table-color: var(--nx-text);
+  --bs-table-border-color: var(--nx-line);
   --bs-table-accent-bg: transparent;
   --bs-table-bg-state: transparent;
   --bs-table-bg-type: transparent;
   --bs-table-hover-bg: transparent;
-  --bs-table-hover-color: #fff;
+  --bs-table-hover-color: var(--nx-text);
 }
 
 .th-cell {
   padding: 0.8rem 1rem;
-  font-size: 0.7rem; font-weight: 700;
-  text-transform: uppercase; letter-spacing: 0.07em;
-  color: rgba(255,255,255,0.55);
-  background: rgba(104,90,255,0.08);
+  font-size: 0.75rem; font-weight: 600;
+ 
+  color: var(--nx-text-2);
+  background: var(--nx-raised);
   border: none !important;
-  border-bottom: 1px solid rgba(104,90,255,0.2) !important;
+  border-bottom: 1px solid var(--nx-line) !important;
   white-space: nowrap;
 }
-.td-cell { padding: 0.9rem 1rem; border-color: rgba(255,255,255,0.04) !important; white-space: nowrap; }
-.td-primary  { color: #fff; }
-.td-accent   { color: #9ccfff; }
-.td-secondary { color: rgba(255,255,255,0.6); }
-.td-muted    { color: rgba(255,255,255,0.35); }
+.td-cell { padding: 0.9rem 1rem; border-color: var(--nx-line) !important; white-space: nowrap; }
+.td-primary  { color: var(--nx-text); }
+.td-accent   { color: var(--nx-text); }
+.td-secondary { color: var(--nx-text-2); }
+.td-muted    { color: var(--nx-muted); }
 
-.tabla-row { transition: background 0.15s, box-shadow 0.15s; }
+.tabla-row { transition: background 0.15s; }
 .tabla-row:hover {
-  background: rgba(104,90,255,0.07) !important;
-  box-shadow: inset 3px 0 0 #685aff;
+  background: var(--nx-raised) !important;
 }
 
 .badge-info {
   padding: 0.2rem 0.65rem;
-  background: rgba(104,90,255,0.12);
-  border: 1px solid rgba(104,90,255,0.25);
+  background: var(--nx-raised);
+  border: 1px solid var(--nx-line);
   border-radius: 2rem;
-  font-size: 0.72rem; font-weight: 600;
-  color: #9ccfff;
+  font-size: 0.75rem; font-weight: 600;
+  color: var(--nx-text);
 }
 
 .puntos-badge {
   display: inline-flex; align-items: center; gap: 0.35rem;
   padding: 0.25rem 0.65rem;
-  background: rgba(240,255,195,0.1);
-  border: 1px solid rgba(240,255,195,0.25);
+  background: var(--nx-raised);
+  border: 1px solid var(--nx-line);
   border-radius: 2rem;
-  font-size: 0.8rem; font-weight: 700;
-  color: #f0ffc3;
+  font-size: 0.8rem; font-weight: 600;
+  color: var(--nx-text);
 }
 
 .pos-badge {
@@ -285,16 +277,16 @@ export default {
   padding: 0.2rem 0.55rem;
   border: 1px solid;
   border-radius: 2rem;
-  font-size: 0.78rem; font-weight: 700;
+  font-size: 0.78rem; font-weight: 600;
 }
 
 .avatar-placeholder {
   width: 28px; height: 28px; flex-shrink: 0;
   border-radius: 50%;
-  background: rgba(104,90,255,0.25);
-  border: 1px solid rgba(104,90,255,0.4);
+  background: var(--nx-raised);
+  border: 1px solid var(--nx-line);
   display: flex; align-items: center; justify-content: center;
-  font-size: 0.75rem; font-weight: 700; color: #9ccfff;
+  font-size: 0.75rem; font-weight: 600; color: var(--nx-text);
 }
 
 .tipo-badge {
@@ -305,22 +297,22 @@ export default {
   border: 1px solid;
 }
 .tipo-badge.reservada {
-  background: rgba(156,207,255,0.1); color: #9ccfff;
-  border-color: rgba(156,207,255,0.25);
+  background: var(--nx-raised); color: var(--nx-text);
+  border-color: var(--nx-line);
 }
 .tipo-badge.directa {
-  background: rgba(109,255,170,0.1); color: #6dffaa;
-  border-color: rgba(109,255,170,0.25);
+  background: var(--nx-ok-soft); color: var(--nx-ok);
+  border-color: var(--nx-ok-line);
 }
 
 .empty-state { display: flex; justify-content: center; padding: 3rem 1rem; }
-.empty-title { font-size: 0.9rem; color: rgba(255,255,255,0.3); margin: 0; }
+.empty-title { font-size: 0.9rem; color: var(--nx-muted); margin: 0; }
 
 .skeleton {
   background: linear-gradient(90deg,
-    rgba(255,255,255,0.04) 25%,
-    rgba(255,255,255,0.08) 50%,
-    rgba(255,255,255,0.04) 75%);
+    var(--nx-raised) 25%,
+    #2f2f32 50%,
+    var(--nx-raised) 75%);
   background-size: 200% 100%;
   animation: shimmer 1.4s infinite;
 }

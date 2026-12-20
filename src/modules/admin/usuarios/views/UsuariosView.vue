@@ -4,18 +4,14 @@
     <!-- Header -->
     <header class="d-flex align-items-center justify-content-between flex-wrap gap-3">
       <div>
-        <h1 class="fw-black fs-4 mb-0 d-flex align-items-center gap-3" style="color: #fff">
-          <div class="rounded-3 d-flex align-items-center justify-content-center"
-               style="background: #685aff; width: 40px; height: 40px; flex-shrink: 0">
-            <font-awesome-icon icon="users" class="text-white small" />
-          </div>
+        <h1 class="fw-semibold fs-4 mb-0 d-flex align-items-center gap-3" style="color: var(--nx-text)">
           Usuarios
         </h1>
-        <p class="small mt-1 mb-0" style="color: rgba(255,255,255,0.4)">Gestión de cuentas y roles del sistema</p>
+        <p class="small mt-1 mb-0" style="color: var(--nx-muted)">Gestión de cuentas y roles del sistema</p>
       </div>
       <button
-        class="btn btn-sm fw-bold text-white rounded-3 d-flex align-items-center gap-2"
-        style="background-color: #685aff"
+        class="btn btn-sm fw-semibold text-white rounded-3 d-flex align-items-center gap-2"
+        style="background-color: var(--nx-accent)"
         @click="abrirModal"
       >
         <font-awesome-icon icon="plus" />
@@ -26,16 +22,16 @@
     <!-- Stats pills -->
     <div class="d-flex gap-3 flex-wrap">
       <div class="stat-pill">
-        <span style="color: rgba(255,255,255,0.45)">Total</span>
-        <span class="fw-black" style="color: #685aff">{{ store.usuarios.length }}</span>
+        <span style="color: var(--nx-text-2)">Total</span>
+        <span class="fw-semibold" style="color: var(--nx-text)">{{ store.usuarios.length }}</span>
       </div>
       <div class="stat-pill">
-        <span style="color: rgba(255,255,255,0.45)">Admins</span>
-        <span class="fw-black" style="color: #f0ffc3">{{ contarRol('admin') }}</span>
+        <span style="color: var(--nx-text-2)">Admins</span>
+        <span class="fw-semibold" style="color: var(--nx-text)">{{ contarRol('admin') }}</span>
       </div>
       <div class="stat-pill">
-        <span style="color: rgba(255,255,255,0.45)">Empleados</span>
-        <span class="fw-black" style="color: #9ccfff">{{ contarRol('empleado') }}</span>
+        <span style="color: var(--nx-text-2)">Empleados</span>
+        <span class="fw-semibold" style="color: var(--nx-text)">{{ contarRol('empleado') }}</span>
       </div>
     </div>
 
@@ -65,12 +61,12 @@
             <tr v-for="u in store.usuarios" :key="u.id" class="tabla-row">
               <td class="td-cell">
                 <div class="d-flex align-items-center gap-3">
-                  <div class="avatar-circle" :style="{ background: avatarColor(u.role) }">
+                  <div class="avatar-circle" :style="{ background: avatarColor(u.rol) }">
                     {{ iniciales(u.name ?? u.nombre ?? '?') }}
                   </div>
                   <div>
-                    <p class="fw-bold small mb-0 td-primary">{{ u.name ?? u.nombre }}</p>
-                    <p class="mb-0 td-muted" style="font-size: 0.7rem">ID #{{ u.id }}</p>
+                    <p class="fw-semibold small mb-0 td-primary">{{ u.name ?? u.nombre }}</p>
+                    <p class="mb-0 td-muted" style="font-size: 0.75rem">ID #{{ u.id }}</p>
                   </div>
                 </div>
               </td>
@@ -78,8 +74,8 @@
                 {{ u.email }}
               </td>
               <td class="td-cell">
-                <span class="badge fw-bold px-3 py-2" :style="badgeRol(u.role)">
-                  {{ u.role === 'admin' ? 'Administrador' : 'Empleado' }}
+                <span class="badge fw-semibold px-3 py-2" :style="badgeRol(u.rol)">
+                  {{ nombreRol(u.rol) }}
                 </span>
               </td>
               <td class="td-cell td-muted d-none d-lg-table-cell" style="font-size: 0.8rem">
@@ -118,7 +114,7 @@
         <div class="modal-card">
 
           <header class="d-flex align-items-center justify-content-between mb-4">
-            <h2 class="fw-black fs-5 mb-0" style="color: #fff">Nuevo usuario</h2>
+            <h2 class="fw-semibold fs-5 mb-0" style="color: var(--nx-text)">Nuevo usuario</h2>
             <button class="btn-close-dark" @click="cerrarModal">
               <font-awesome-icon icon="times" />
             </button>
@@ -143,11 +139,9 @@
                 <button
                   v-for="r in roles" :key="r.value"
                   type="button"
-                  class="btn btn-sm fw-bold flex-grow-1 rounded-3"
-                  :style="form.role === r.value
-                    ? { backgroundColor: r.color, borderColor: r.color, color: '#0d0d1a' }
-                    : { background: 'rgba(255,255,255,0.05)', borderColor: r.color, color: r.color }"
-                  @click="form.role = r.value"
+                  class="nx-filter flex-grow-1"
+                  :aria-pressed="form.rol === r.value"
+                  @click="form.rol = r.value"
                 >
                   {{ r.label }}
                 </button>
@@ -156,12 +150,12 @@
 
             <div class="d-flex gap-2 mt-2">
               <button type="button" class="btn flex-grow-1 fw-semibold rounded-3"
-                      style="background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.6); border: 1px solid rgba(255,255,255,0.1)"
+                      style="background: var(--nx-raised); color: var(--nx-text-2); border: 1px solid var(--nx-line)"
                       @click="cerrarModal">
                 Cancelar
               </button>
-              <button type="submit" class="btn flex-grow-1 fw-bold rounded-3 text-white"
-                      style="background: #685aff"
+              <button type="submit" class="btn flex-grow-1 fw-semibold rounded-3 text-white"
+                      style="background: var(--nx-accent)"
                       :disabled="store.isLoading">
                 <span v-if="store.isLoading" class="spinner-border spinner-border-sm me-2" />
                 Crear usuario
@@ -190,16 +184,16 @@ export default {
   data() {
     return {
       modalAbierto: false,
-      form: { name: '', email: '', password: '', role: 'empleado' },
+      form: { name: '', email: '', password: '', rol: 'empleado' },
       roles: [
-        { label: 'Empleado',       value: 'empleado', color: '#9ccfff' },
-        { label: 'Administrador',  value: 'admin',    color: '#f0ffc3' },
+        { label: 'Empleado',       value: 'empleado', color: 'var(--nx-text)' },
+        { label: 'Administrador',  value: 'admin',    color: 'var(--nx-text)' },
       ],
     }
   },
   methods: {
     abrirModal() {
-      this.form = { name: '', email: '', password: '', role: 'empleado' }
+      this.form = { name: '', email: '', password: '', rol: 'empleado' }
       this.modalAbierto = true
     },
     cerrarModal() { this.modalAbierto = false },
@@ -208,20 +202,23 @@ export default {
       if (ok) this.modalAbierto = false
     },
     contarRol(rol) {
-      return this.store.usuarios.filter((u) => u.role === rol).length
+      return this.store.usuarios.filter((u) => u.rol === rol).length
     },
     iniciales(nombre) {
       return nombre.split(' ').slice(0, 2).map((n) => n[0]).join('').toUpperCase()
     },
+    nombreRol(rol) {
+      return { admin: 'Administrador', gerente: 'Gerente', cajero: 'Cajero' }[rol] ?? 'Empleado'
+    },
     avatarColor(role) {
       return role === 'admin'
-        ? 'linear-gradient(135deg, #f0ffc3, #6dffaa)'
-        : 'linear-gradient(135deg, #685aff, #9ccfff)'
+        ? 'var(--nx-accent)'
+        : 'var(--nx-raised)'
     },
     badgeRol(role) {
       if (role === 'admin')
-        return { background: 'rgba(240,255,195,0.12)', color: '#f0ffc3', border: '1px solid rgba(240,255,195,0.25)' }
-      return { background: 'rgba(156,207,255,0.12)', color: '#9ccfff', border: '1px solid rgba(156,207,255,0.25)' }
+        return { background: 'var(--nx-raised)', color: 'var(--nx-text)', border: '1px solid var(--nx-line)' }
+      return { background: 'var(--nx-raised)', color: 'var(--nx-text)', border: '1px solid var(--nx-line)' }
     },
     formatFecha(fecha) {
       if (!fecha) return '—'
@@ -235,8 +232,8 @@ export default {
 .stat-pill {
   display: flex; align-items: center; gap: 0.6rem;
   padding: 0.5rem 1rem;
-  background: rgba(255,255,255,0.03);
-  border: 1px solid rgba(255,255,255,0.07);
+  background: var(--nx-card);
+  border: 1px solid var(--nx-line);
   border-radius: 2rem;
   font-size: 0.85rem;
 }
@@ -244,72 +241,71 @@ export default {
 .avatar-circle {
   width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0;
   display: flex; align-items: center; justify-content: center;
-  font-size: 0.7rem; font-weight: 900; color: #0d0d1a;
+  font-size: 0.75rem; font-weight: 600; color: var(--nx-text);
 }
 
 /* Table container */
 .tabla-section {
-  background: rgba(255,255,255,0.025);
-  border: 1px solid rgba(255,255,255,0.08);
+  background: var(--nx-card);
+  border: 1px solid var(--nx-line);
   border-radius: 1rem;
   overflow: hidden;
 }
 /* Override Bootstrap white table background */
 .tabla-section table {
   --bs-table-bg: transparent;
-  --bs-table-color: #fff;
-  --bs-table-border-color: rgba(255,255,255,0.05);
+  --bs-table-color: var(--nx-text);
+  --bs-table-border-color: var(--nx-line);
   --bs-table-accent-bg: transparent;
   --bs-table-bg-state: transparent;
   --bs-table-bg-type: transparent;
   --bs-table-hover-bg: transparent;
-  --bs-table-hover-color: #fff;
+  --bs-table-hover-color: var(--nx-text);
 }
 
 /* Headers */
 .th-cell {
   padding: 0.8rem 1rem;
-  font-size: 0.7rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
-  color: rgba(255,255,255,0.55);
-  background: rgba(104,90,255,0.08);
+  font-size: 0.75rem;
+  font-weight: 600;
+  
+ 
+  color: var(--nx-text-2);
+  background: var(--nx-raised);
   border: none !important;
-  border-bottom: 1px solid rgba(104,90,255,0.2) !important;
+  border-bottom: 1px solid var(--nx-line) !important;
   white-space: nowrap;
 }
 
 /* Cells */
 .td-cell {
   padding: 0.9rem 1rem;
-  border-color: rgba(255,255,255,0.04) !important;
+  border-color: var(--nx-line) !important;
   white-space: nowrap;
 }
-.td-primary  { color: #fff; }
-.td-secondary { color: rgba(255,255,255,0.6); }
-.td-muted    { color: rgba(255,255,255,0.35); }
+.td-primary  { color: var(--nx-text); }
+.td-secondary { color: var(--nx-text-2); }
+.td-muted    { color: var(--nx-muted); }
 
 /* Row hover — inset left accent */
-.tabla-row { transition: background 0.15s, box-shadow 0.15s; }
+.tabla-row { transition: background 0.15s; }
 .tabla-row:hover {
-  background: rgba(104,90,255,0.07) !important;
-  box-shadow: inset 3px 0 0 #685aff;
+  background: var(--nx-raised) !important;
 }
 
 /* Trash button */
 .btn-trash {
   padding: 0.35rem 0.7rem;
-  background: rgba(255,107,107,0.08);
-  border: 1px solid rgba(255,107,107,0.2);
+  background: var(--nx-danger-soft);
+  border: 1px solid var(--nx-danger-line);
   border-radius: 0.5rem;
-  color: #ff6b6b;
+  color: var(--nx-danger);
   cursor: pointer;
   transition: background 0.2s, border-color 0.2s;
 }
 .btn-trash:hover {
-  background: rgba(255,107,107,0.18);
-  border-color: rgba(255,107,107,0.5);
+  background: var(--nx-danger-soft);
+  border-color: var(--nx-danger-line);
 }
 
 /* Empty state */
@@ -319,64 +315,62 @@ export default {
 }
 .empty-icon-wrap {
   width: 64px; height: 64px; border-radius: 1rem;
-  background: rgba(104,90,255,0.1);
-  border: 1px solid rgba(104,90,255,0.2);
+  background: var(--nx-raised);
+  border: 1px solid var(--nx-line);
   display: flex; align-items: center; justify-content: center;
-  color: #685aff; font-size: 1.5rem;
+  color: var(--nx-text); font-size: 1.5rem;
   margin-bottom: 1rem;
 }
 .empty-title {
-  font-size: 0.95rem; font-weight: 700;
-  color: rgba(255,255,255,0.5); margin: 0 0 0.35rem;
+  font-size: 0.95rem; font-weight: 600;
+  color: var(--nx-text-2); margin: 0 0 0.35rem;
 }
 .empty-sub {
-  font-size: 0.8rem; color: rgba(255,255,255,0.25); margin: 0;
+  font-size: 0.8rem; color: var(--nx-muted); margin: 0;
 }
 
 /* Modal */
 .modal-backdrop {
   position: fixed; inset: 0; z-index: 1050;
-  background: rgba(5,5,15,0.75);
-  backdrop-filter: blur(4px);
+  background: rgba(0, 0, 0, 0.68);
   display: flex; align-items: center; justify-content: center;
   padding: 1rem;
 }
 .modal-card {
   width: 100%; max-width: 460px;
-  background: #12122a;
-  border: 1px solid rgba(104,90,255,0.3);
+  background: var(--nx-card);
+  border: 1px solid var(--nx-line);
   border-radius: 1rem;
   padding: 1.75rem;
-  box-shadow: 0 24px 60px rgba(0,0,0,0.6);
 }
 .btn-close-dark {
   background: none; border: none; padding: 0.25rem;
-  color: rgba(255,255,255,0.4); font-size: 1rem; cursor: pointer;
+  color: var(--nx-muted); font-size: 1rem; cursor: pointer;
   transition: color 0.2s;
 }
-.btn-close-dark:hover { color: #fff; }
+.btn-close-dark:hover { color: var(--nx-text); }
 
 .form-label-dark {
   display: block; margin-bottom: 0.4rem;
-  font-size: 0.8rem; font-weight: 600; color: rgba(255,255,255,0.5);
+  font-size: 0.8rem; font-weight: 600; color: var(--nx-text-2);
 }
 .dark-input {
   display: block; width: 100%;
   padding: 0.55rem 0.85rem; font-size: 0.9rem;
-  background: rgba(255,255,255,0.06);
-  border: 1px solid rgba(255,255,255,0.1);
-  border-radius: 0.5rem; color: #fff; outline: none;
+  background: var(--nx-raised);
+  border: 1px solid var(--nx-line);
+  border-radius: 0.5rem; color: var(--nx-text);
   transition: border-color 0.2s;
 }
-.dark-input:focus { border-color: #685aff; box-shadow: 0 0 0 3px rgba(104,90,255,0.2); }
-.dark-input::placeholder { color: rgba(255,255,255,0.25); }
+.dark-input:focus { border-color: var(--nx-control-line); outline: 2px solid var(--nx-text); outline-offset: 1px; }
+.dark-input::placeholder { color: var(--nx-muted); }
 
 /* Skeleton */
 .skeleton {
   background: linear-gradient(90deg,
-    rgba(255,255,255,0.04) 25%,
-    rgba(255,255,255,0.08) 50%,
-    rgba(255,255,255,0.04) 75%);
+    var(--nx-raised) 25%,
+    #2f2f32 50%,
+    var(--nx-raised) 75%);
   background-size: 200% 100%;
   animation: shimmer 1.4s infinite;
 }

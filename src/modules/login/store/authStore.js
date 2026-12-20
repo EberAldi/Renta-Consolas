@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import Swal from 'sweetalert2'
+import Swal from '@/service/alerts'
 import api from '@/service/api.js'
 
 function decodeJwt(token) {
@@ -15,7 +15,6 @@ function decodeJwt(token) {
   }
 }
 
-const SWAL_DARK = { background: '#12122a', color: '#fff', confirmButtonColor: '#685aff' }
 
 export const useAuthStore = defineStore('auth', {
   state: () => ({
@@ -51,7 +50,7 @@ export const useAuthStore = defineStore('auth', {
         router.push('/dashboard')
       } catch (error) {
         console.error(error)
-        Swal.fire({ icon: 'error', title: 'Error', text: 'Credenciales incorrectas', ...SWAL_DARK })
+        Swal.fire({ icon: 'error', title: 'Error', text: error.response ? 'Correo o contraseña incorrectos' : 'No hay conexión con el servidor' })
       } finally {
         this.isLoading = false
       }
@@ -63,11 +62,11 @@ export const useAuthStore = defineStore('auth', {
         localStorage.setItem('token', data.token)
         this.user = decodeJwt(data.token)
         this.isAuthenticated = true
-        Swal.fire({ icon: 'success', title: '¡Cuenta creada!', ...SWAL_DARK, timer: 2000, showConfirmButton: false })
+        Swal.fire({ icon: 'success', title: 'Cuenta creada', timer: 2000, showConfirmButton: false })
         router.push('/dashboard')
       } catch (error) {
         console.error(error)
-        Swal.fire({ icon: 'error', title: 'Error al registrarse', text: error?.response?.data?.message ?? 'No se pudo crear la cuenta', ...SWAL_DARK })
+        Swal.fire({ icon: 'error', title: 'Error al registrarse', text: error?.response?.data?.message ?? 'No se pudo crear la cuenta' })
       }
     },
 
@@ -78,8 +77,6 @@ export const useAuthStore = defineStore('auth', {
         showCancelButton: true,
         confirmButtonText: 'Sí, salir',
         cancelButtonText: 'Cancelar',
-        cancelButtonColor: '#EF4444',
-        ...SWAL_DARK,
       })
       if (!result.isConfirmed) return
       try { await api.post('auth/logout') } catch { /* limpiamos igual */ }
@@ -124,7 +121,7 @@ export const useAuthStore = defineStore('auth', {
         }
 
       } catch {
-        Swal.fire({ icon: 'error', title: 'Error', text: 'Token inválido recibido', ...SWAL_DARK })
+        Swal.fire({ icon: 'error', title: 'Error', text: 'Token inválido recibido' })
         router.push('/login')
       }
     },

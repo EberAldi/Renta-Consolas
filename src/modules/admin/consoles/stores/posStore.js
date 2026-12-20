@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import Swal from 'sweetalert2'
+import Swal, { metodoPagoHtml, mostrarEstadoPago, nombreMetodo, qrPagoHtml } from '@/service/alerts'
 import api from '../../../../service/api.js'
 import { useAuthStore } from '../../../login/store/authStore.js'
 
@@ -87,14 +87,6 @@ export const usePosStore = defineStore('pos', {
         precio: Number(p.precio),
         categoria: p.categoria,
         stock: p.stock,
-
-        // iconos por categoría
-        emoji:
-          p.categoria === 'comida'
-            ? '🍔'
-            : p.categoria === 'bebida'
-            ? '🥤'
-            : '🎮',
       }))
     },
 
@@ -111,10 +103,6 @@ export const usePosStore = defineStore('pos', {
     nombre: juego.nombre,
     genero: juego.genero || 'Videojuego',
     descripcion: juego.descripcion || 'Sin descripción',
-    emoji: '🎮',
-
-    gradient:
-      'linear-gradient(135deg,#685aff,#9ccfff)',
   }))
 },
     // =========================================================
@@ -170,420 +158,141 @@ export const usePosStore = defineStore('pos', {
     // =========================================================
     // COBRAR
     // =========================================================
-  async cobrar({
-  duracionHoras,
-  juegoSeleccionado,
-}) {
+  async cobrar({ duracionHoras, juegoSeleccionado }) {
+    try {
+      const authStore = useAuthStore()
 
-  try {
-
-    const authStore = useAuthStore()
-
-    // =====================================================
-    // TOTALES
-    // =====================================================
-
-    const precioRenta =
-      this.ventaActiva.precioPorHora *
-      duracionHoras
-
-    const tieneExtras =
-      this.carrito.length > 0
-
-    const totalExtras =
-      this.totalCarrito
-
-    const total =
-      this.totalConRenta(precioRenta)
-
-    // =====================================================
-    // SOLO SESIÓN
-    // =====================================================
-
-    if (!tieneExtras) {
-
-      const sesionResponse = await api.post(
-        `/sesiones/abrir`,
-        {
-          consolaId: this.ventaActiva.id,
-
-          empleadoId: authStore.user?.id ?? null,
-
-          juegoId:
-            juegoSeleccionado?.id || null,
-
-          duracionHoras,
-        }
-      )
-
+      // ── Abrir sesión (sin cobro de renta) ─────────────
+      const sesionResponse = await api.post('/sesiones/abrir', {
+        consolaId:  this.ventaActiva.id,
+        empleadoId: authStore.user?.id ?? null,
+        juegoId:    juegoSeleccionado?.id || null,
+        duracionHoras,
+      })
       const sesion = sesionResponse.data
+
+      // Sin productos: solo iniciar sesión, el cobro de renta va al final
+      if (this.carrito.length === 0) {
+        await Swal.fire({
+          icon: 'success',
+          title: 'Sesión iniciada',
+          html: `<div><b>Sesión #${sesion.id}</b><br><br>Sin extras registrados</div>`,
+          timer: 2200,
+          showConfirmButton: false,
+        })
+        this.cerrarVenta()
+        return
+      }
+
+      // ── Con productos: cobrar solo los extras ─────────
+      const totalExtras = this.totalCarrito
+
+      const metodoPago = await new Promise((resolve) => {
+        let seleccionado = false
+        Swal.fire({
+          title: 'Método de pago (extras)',
+          html: metodoPagoHtml,
+          showConfirmButton: false,
+          showCloseButton: true,
+          didOpen: () => {
+            document.getElementById('btn-efectivo').onclick = () => { seleccionado = true; resolve('efectivo'); Swal.close() }
+            document.getElementById('btn-qr').onclick      = () => { seleccionado = true; resolve('qr');       Swal.close() }
+          },
+          willClose: () => { if (!seleccionado) resolve(null) },
+        })
+      })
+
+      if (!metodoPago) return
+
+      if (metodoPago === 'efectivo') {
+        await api.post('/pagos/efectivo', { total: totalExtras, sesionId: sesion.id })
+      }
+
+      if (metodoPago === 'qr') {
+        const { data } = await api.post('/pagos/qr', {
+          total: totalExtras,
+          titulo: `Extras sesión #${sesion.id}`,
+          sesionId: sesion.id,
+        })
+
+        let pagoAprobado = false
+        let intervalPago = null
+
+        await new Promise((resolve) => {
+          Swal.fire({
+            title: 'Escanea el QR',
+            html: qrPagoHtml({ qr: data.qr, initPoint: data.initPoint, total: totalExtras }),
+            showConfirmButton: false,
+            allowOutsideClick: false,
+            allowEscapeKey: false,
+            didOpen: () => {
+              const ESTADOS_ERROR = ['fallido', 'rechazado', 'cancelado', 'devuelto', 'contracargo']
+              intervalPago = setInterval(async () => {
+                try {
+                  const { data: s } = await api.get(`/pagos/${data.pagoId}`)
+
+                  if (s.estado === 'completado') {
+                    pagoAprobado = true
+                    clearInterval(intervalPago)
+                    mostrarEstadoPago(true)
+                    setTimeout(() => { Swal.close(); resolve() }, 1200)
+                    return
+                  }
+
+                  if (ESTADOS_ERROR.includes(s.estado)) {
+                    clearInterval(intervalPago)
+                    mostrarEstadoPago(false)
+                    setTimeout(() => { Swal.close(); resolve() }, 1500)
+                  }
+                } catch (error) {
+                  console.error(error)
+                }
+              }, 3000)
+            },
+            willClose: () => {
+              if (intervalPago) clearInterval(intervalPago)
+              resolve()
+            },
+          })
+        })
+
+        if (!pagoAprobado) return
+      }
+
+      // ── Registrar venta de extras ─────────────────────
+      await api.post('/ventas', {
+        empleadoId: authStore.user?.id ?? null,
+        sesionId:   sesion.id,
+        items: this.carrito.map((item) => ({
+          productoId: item.id,
+          cantidad:   item.cantidad,
+        })),
+      })
 
       await Swal.fire({
         icon: 'success',
-
-        title: '¡Sesión iniciada!',
-
+        title: 'Extras registrados',
         html: `
-          <div style="font-size:14px">
-
-            <b>Sesión #${sesion.id}</b>
-
-            <br><br>
-
-            Sin extras registrados
-
+          <div>
+            <b>Sesión #${sesion.id}</b><br><br>
+            Método: <b>${nombreMetodo(metodoPago)}</b><br><br>
+            Total extras: <b>$${totalExtras}</b>
           </div>
         `,
-
-        timer: 2200,
+        timer: 2600,
         showConfirmButton: false,
       })
 
       this.cerrarVenta()
 
-      return
-    }
-
-    // =====================================================
-    // MÉTODO DE PAGO
-    // =====================================================
-
-    const metodoPago =
-      await new Promise((resolve) => {
-
-        let seleccionado = false
-
-        Swal.fire({
-          title: 'Método de pago',
-
-          html: `
-            <div style="
-              display:flex;
-              flex-direction:column;
-              gap:12px;
-              margin-top:15px;
-            ">
-
-              <button
-                id="btn-efectivo"
-                style="
-                  border:none;
-                  background:#10b981;
-                  color:white;
-                  padding:14px;
-                  border-radius:12px;
-                  font-size:16px;
-                  font-weight:700;
-                  cursor:pointer;
-                "
-              >
-                💵 Efectivo
-              </button>
-
-              <button
-                id="btn-qr"
-                style="
-                  border:none;
-                  background:#009ee3;
-                  color:white;
-                  padding:14px;
-                  border-radius:12px;
-                  font-size:16px;
-                  font-weight:700;
-                  cursor:pointer;
-                "
-              >
-                📱 QR Mercado Pago
-              </button>
-
-            </div>
-          `,
-
-          showConfirmButton: false,
-          showCloseButton: true,
-
-          didOpen: () => {
-
-            document
-              .getElementById('btn-efectivo')
-              .onclick = () => {
-
-                seleccionado = true
-
-                resolve('efectivo')
-
-                Swal.close()
-              }
-
-            document
-              .getElementById('btn-qr')
-              .onclick = () => {
-
-                seleccionado = true
-
-                resolve('qr')
-
-                Swal.close()
-              }
-          },
-
-          willClose: () => {
-
-            if (!seleccionado) {
-              resolve(null)
-            }
-          },
-        })
+    } catch (error) {
+      console.error(error)
+      Swal.fire({
+        icon: 'error',
+        title: 'Error',
+        text: error.response?.data?.message || 'No se pudo registrar la venta',
       })
-
-    if (!metodoPago) return
-
-    // =====================================================
-    // EFECTIVO
-    // =====================================================
-
-    if (metodoPago === 'efectivo') {
-
-      await api.post(
-        `/pagos/efectivo`,
-        {
-          total,
-        }
-      )
     }
-
-    // =====================================================
-    // QR MERCADO PAGO
-    // =====================================================
-
-    if (metodoPago === 'qr') {
-
-      const { data } = await api.post(
-        `/pagos/qr`,
-        {
-          total,
-
-          titulo:
-            `Renta ${this.ventaActiva.nombre}`,
-        }
-      )
-
-      let pagoAprobado = false
-
-      let intervalPago = null
-
-      await Swal.fire({
-        title: 'Escanea el QR',
-
-        html: `
-          <div
-            style="
-              display:flex;
-              flex-direction:column;
-              align-items:center;
-              gap:12px;
-            "
-          >
-
-            <img
-              src="${data.qr}"
-              style="
-                width:240px;
-                height:240px;
-                object-fit:contain;
-              "
-            />
-
-            <b style="font-size:24px">
-              $${total}
-            </b>
-
-            <a
-              href="${data.initPoint}"
-              target="_blank"
-              style="
-                color:#009ee3;
-                font-weight:700;
-                text-decoration:none;
-              "
-            >
-              Abrir Mercado Pago
-            </a>
-
-            <p
-              id="estadoPago"
-              style="
-                font-size:13px;
-                color:#666;
-              "
-            >
-              Esperando pago...
-            </p>
-
-          </div>
-        `,
-
-        showConfirmButton: false,
-
-        allowOutsideClick: false,
-        allowEscapeKey: false,
-
-        didOpen: () => {
-
-          intervalPago = setInterval(async () => {
-
-            try {
-
-              const { data: statusData } =
-                await api.get(
-                  `/pagos/estado/${data.paymentId}`
-                )
-
-              console.log(statusData)
-
-              if (
-                statusData.status ===
-                'approved'
-              ) {
-
-                pagoAprobado = true
-
-                clearInterval(intervalPago)
-
-                const estado =
-                  document.getElementById(
-                    'estadoPago'
-                  )
-
-                if (estado) {
-
-                  estado.innerHTML = `
-                    <span
-                      style="
-                        color:#10b981;
-                        font-weight:700;
-                      "
-                    >
-                      ✅ Pago aprobado
-                    </span>
-                  `
-                }
-
-                setTimeout(() => {
-                  Swal.close()
-                }, 1200)
-              }
-
-            } catch (error) {
-
-              console.error(error)
-            }
-
-          }, 3000)
-        },
-
-        willClose: () => {
-
-          if (intervalPago) {
-            clearInterval(intervalPago)
-          }
-        },
-      })
-
-      if (!pagoAprobado) {
-        return
-      }
-    }
-
-    // =====================================================
-    // CREAR SESIÓN
-    // =====================================================
-
-    const sesionResponse = await api.post(
-      `/sesiones/abrir`,
-      {
-        consolaId: this.ventaActiva.id,
-
-        empleadoId: authStore.user?.id ?? null,
-
-        juegoId:
-          juegoSeleccionado?.id || null,
-
-        duracionHoras,
-      }
-    )
-
-    const sesion = sesionResponse.data
-
-    // =====================================================
-    // CREAR VENTA
-    // =====================================================
-
-    await api.post(`/ventas`, {
-
-      empleadoId: authStore.user?.id ?? null,
-
-      sesionId: sesion.id,
-
-      items: this.carrito.map((item) => ({
-        productoId: item.id,
-        cantidad: item.cantidad,
-      })),
-    })
-
-    // =====================================================
-    // SUCCESS
-    // =====================================================
-
-    await Swal.fire({
-      icon: 'success',
-
-      title: '¡Cobro realizado!',
-
-      html: `
-        <div style="font-size:14px">
-
-          <b>Sesión #${sesion.id}</b>
-
-          <br><br>
-
-          Método:
-          <b>
-            ${
-              metodoPago === 'efectivo'
-                ? '💵 Efectivo'
-                : '📱 Mercado Pago'
-            }
-          </b>
-
-          <br><br>
-
-          Total:
-          <b>$${total}</b>
-
-        </div>
-      `,
-
-      timer: 2600,
-      showConfirmButton: false,
-    })
-
-    this.cerrarVenta()
-
-  } catch (error) {
-
-    console.error(error)
-
-    Swal.fire({
-      icon: 'error',
-
-      title: 'Error',
-
-      text:
-        error.response?.data?.message ||
-        'No se pudo registrar la venta',
-    })
   }
-}
   },
 })

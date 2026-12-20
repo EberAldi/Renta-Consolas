@@ -6,7 +6,7 @@
         class="pago-backdrop d-flex align-items-center justify-content-center p-3"
         @click.self="cerrar"
       >
-        <div class="pago-box rounded-4 shadow-lg d-flex flex-column">
+        <div class="pago-box rounded-4 d-flex flex-column">
 
           <!-- HEADER -->
           <header class="pago-header d-flex justify-content-between align-items-center px-4 py-3">
@@ -15,13 +15,13 @@
                 <font-awesome-icon icon="credit-card" />
               </div>
               <div>
-                <p class="mb-0 fw-bold" style="color: #fff; font-size: 0.95rem">Cobro de sesión</p>
-                <p class="mb-0" style="color: rgba(255,255,255,0.45); font-size: 0.75rem">
+                <p class="mb-0 fw-semibold" style="color: var(--nx-text); font-size: 0.95rem">Cobro de sesión</p>
+                <p class="mb-0" style="color: var(--nx-text-2); font-size: 0.75rem">
                   {{ sesionId ? `Sesión #${sesionId}` : 'Venta directa' }}
                 </p>
               </div>
             </div>
-            <button class="btn-cerrar" @click="cerrar">✕</button>
+            <button class="btn-cerrar" aria-label="Cerrar" @click="cerrar"><font-awesome-icon icon="xmark" /></button>
           </header>
 
           <!-- BODY -->
@@ -29,14 +29,14 @@
 
             <!-- IDLE: selector de método -->
             <div v-if="estado === 'idle'" class="d-flex flex-column gap-3">
-              <p class="text-center fw-semibold mb-2" style="color: rgba(255,255,255,0.6); font-size: 0.85rem">
+              <p class="text-center fw-semibold mb-2" style="color: var(--nx-text-2); font-size: 0.85rem">
                 Selecciona el método de pago
               </p>
 
               <button class="btn-metodo btn-qr-metodo" @click="iniciarQR">
                 <font-awesome-icon icon="qrcode" style="font-size: 1.4rem" />
                 <div>
-                  <p class="mb-0 fw-bold" style="font-size: 0.95rem">QR Mercado Pago</p>
+                  <p class="mb-0 fw-semibold" style="font-size: 0.95rem">QR Mercado Pago</p>
                   <p class="mb-0" style="font-size: 0.75rem; opacity: 0.7">El cliente escanea desde su celular</p>
                 </div>
               </button>
@@ -44,7 +44,7 @@
               <button class="btn-metodo btn-efectivo-metodo" @click="iniciarEfectivo">
                 <font-awesome-icon icon="money-bill-wave" style="font-size: 1.4rem" />
                 <div>
-                  <p class="mb-0 fw-bold" style="font-size: 0.95rem">Efectivo</p>
+                  <p class="mb-0 fw-semibold" style="font-size: 0.95rem">Efectivo</p>
                   <p class="mb-0" style="font-size: 0.75rem; opacity: 0.7">Cobro manual en caja</p>
                 </div>
               </button>
@@ -52,8 +52,8 @@
 
             <!-- GENERANDO QR -->
             <div v-else-if="estado === 'generando'" class="text-center py-4">
-              <div class="spinner-border mb-3" style="color: #685aff; width: 2.5rem; height: 2.5rem" />
-              <p style="color: rgba(255,255,255,0.5)">Generando QR…</p>
+              <div class="spinner-border mb-3" style="color: var(--nx-text); width: 2.5rem; height: 2.5rem" />
+              <p style="color: var(--nx-text-2)">Generando QR…</p>
             </div>
 
             <!-- ESPERANDO PAGO QR -->
@@ -66,8 +66,8 @@
 
               <!-- Monto -->
               <div class="text-center">
-                <p class="mb-0" style="color: rgba(255,255,255,0.45); font-size: 0.8rem">Total a cobrar</p>
-                <p class="mb-0 fw-black" style="color: #f0ffc3; font-size: 2rem">${{ qrData.total }}</p>
+                <p class="mb-0" style="color: var(--nx-text-2); font-size: 0.8rem">Total a cobrar</p>
+                <p class="mb-0 fw-semibold" style="color: var(--nx-text); font-size: 2rem">${{ qrData.total }}</p>
               </div>
 
               <!-- Polling indicator -->
@@ -95,19 +95,19 @@
             <!-- PAGADO -->
             <div v-else-if="estado === 'pagado'" class="text-center py-3">
               <div class="success-icon-wrap mx-auto mb-3">
-                <font-awesome-icon icon="check" style="font-size: 1.8rem; color: #6dffaa" />
+                <font-awesome-icon icon="check" style="font-size: 1.8rem; color: var(--nx-ok)" />
               </div>
-              <h3 class="fw-black mb-1" style="color: #6dffaa">¡Pago exitoso!</h3>
-              <p style="color: rgba(255,255,255,0.5); font-size: 0.875rem">La sesión ha sido cobrada correctamente</p>
+              <h3 class="fw-semibold mb-1" style="color: var(--nx-ok)">Pago aprobado</h3>
+              <p style="color: var(--nx-text-2); font-size: 0.875rem">La sesión ha sido cobrada correctamente</p>
             </div>
 
             <!-- ERROR -->
             <div v-else-if="estado === 'error'" class="text-center py-3">
               <div class="error-icon-wrap mx-auto mb-3">
-                <font-awesome-icon icon="times" style="font-size: 1.8rem; color: #ff6b6b" />
+                <font-awesome-icon icon="times" style="font-size: 1.8rem; color: var(--nx-danger)" />
               </div>
-              <h3 class="fw-bold mb-1" style="color: #ff6b6b">Ocurrió un error</h3>
-              <p style="color: rgba(255,255,255,0.5); font-size: 0.875rem">{{ mensajeError }}</p>
+              <h3 class="fw-semibold mb-1" style="color: var(--nx-danger)">Ocurrió un error</h3>
+              <p style="color: var(--nx-text-2); font-size: 0.875rem">{{ mensajeError }}</p>
               <button class="btn-reintentar mt-2" @click="resetear">Reintentar</button>
             </div>
 
@@ -278,9 +278,8 @@ export default {
 /* Backdrop */
 .pago-backdrop {
   position: fixed; inset: 0;
-  background: rgba(0,0,0,0.6);
+  background: rgba(0, 0, 0, 0.68);
   z-index: 1055;
-  backdrop-filter: blur(6px);
 }
 
 /* Box */
@@ -288,34 +287,34 @@ export default {
   width: 100%;
   max-width: 420px;
   max-height: 90vh;
-  background: #12122a;
-  border: 1px solid rgba(104,90,255,0.25);
+  background: var(--nx-card);
+  border: 1px solid var(--nx-line);
 }
 
 /* Header */
 .pago-header {
-  background: rgba(104,90,255,0.1);
-  border-bottom: 1px solid rgba(104,90,255,0.2);
+  background: var(--nx-raised);
+  border-bottom: 1px solid var(--nx-line);
 }
 .pago-icon-wrap {
   width: 36px; height: 36px;
-  background: rgba(104,90,255,0.2);
-  border: 1px solid rgba(104,90,255,0.3);
+  background: var(--nx-raised);
+  border: 1px solid var(--nx-line);
   border-radius: 0.5rem;
   display: flex; align-items: center; justify-content: center;
-  color: #9ccfff; font-size: 0.9rem;
+  color: var(--nx-text); font-size: 0.9rem;
 }
 .btn-cerrar {
-  background: rgba(255,255,255,0.07);
-  border: 1px solid rgba(255,255,255,0.1);
+  background: var(--nx-raised);
+  border: 1px solid var(--nx-line);
   border-radius: 0.4rem;
-  color: rgba(255,255,255,0.5);
+  color: var(--nx-text-2);
   font-size: 0.85rem;
   padding: 0.2rem 0.55rem;
   cursor: pointer;
   transition: background 0.2s, color 0.2s;
 }
-.btn-cerrar:hover { background: rgba(255,107,107,0.2); color: #ff6b6b; border-color: rgba(255,107,107,0.3); }
+.btn-cerrar:hover { background: var(--nx-danger-soft); color: var(--nx-danger); border-color: var(--nx-danger-line); }
 
 /* Método buttons */
 .btn-metodo {
@@ -326,26 +325,25 @@ export default {
   cursor: pointer;
   text-align: left;
   transition: background 0.2s, border-color 0.2s, transform 0.1s;
-  color: #fff;
+  color: var(--nx-text);
 }
-.btn-metodo:hover { transform: translateY(-1px); }
 
 .btn-qr-metodo {
-  background: rgba(104,90,255,0.1);
-  border-color: rgba(104,90,255,0.3);
+  background: var(--nx-raised);
+  border-color: var(--nx-line);
 }
-.btn-qr-metodo:hover { background: rgba(104,90,255,0.18); border-color: #685aff; }
+.btn-qr-metodo:hover { background: var(--nx-raised); border-color: var(--nx-control-line); }
 
 .btn-efectivo-metodo {
-  background: rgba(109,255,170,0.08);
-  border-color: rgba(109,255,170,0.25);
+  background: var(--nx-ok-soft);
+  border-color: var(--nx-ok-line);
 }
-.btn-efectivo-metodo:hover { background: rgba(109,255,170,0.15); border-color: #6dffaa; }
+.btn-efectivo-metodo:hover { background: var(--nx-ok-soft); border-color: var(--nx-ok); }
 
 /* QR */
 .qr-wrapper {
   padding: 0.75rem;
-  background: #fff;
+  background: var(--nx-card);
   border-radius: 0.75rem;
   display: inline-flex;
 }
@@ -357,18 +355,17 @@ export default {
 
 /* Polling indicator */
 .polling-pill {
-  background: rgba(240,255,195,0.08);
-  border: 1px solid rgba(240,255,195,0.2);
+  background: var(--nx-raised);
+  border: 1px solid var(--nx-line);
   border-radius: 2rem;
   padding: 0.3rem 0.9rem;
   font-size: 0.78rem;
-  color: rgba(255,255,255,0.55);
+  color: var(--nx-text-2);
 }
 .polling-dot {
   width: 7px; height: 7px;
   border-radius: 50%;
-  background: #f0ffc3;
-  animation: blink 1.2s infinite;
+  background: var(--nx-raised);
   flex-shrink: 0;
 }
 @keyframes blink {
@@ -392,13 +389,13 @@ export default {
 
 .btn-link-cancel {
   background: none; border: none;
-  color: rgba(255,255,255,0.3);
+  color: var(--nx-muted);
   font-size: 0.8rem;
   cursor: pointer;
   text-decoration: underline;
   transition: color 0.2s;
 }
-.btn-link-cancel:hover { color: rgba(255,107,107,0.8); }
+.btn-link-cancel:hover { color: var(--nx-danger); }
 
 /* Success / Error icons */
 .success-icon-wrap, .error-icon-wrap {
@@ -407,24 +404,24 @@ export default {
   display: flex; align-items: center; justify-content: center;
 }
 .success-icon-wrap {
-  background: rgba(109,255,170,0.12);
-  border: 2px solid rgba(109,255,170,0.3);
+  background: var(--nx-ok-soft);
+  border: 2px solid var(--nx-ok-line);
 }
 .error-icon-wrap {
-  background: rgba(255,107,107,0.12);
-  border: 2px solid rgba(255,107,107,0.3);
+  background: var(--nx-danger-soft);
+  border: 2px solid var(--nx-danger-line);
 }
 
 .btn-reintentar {
   padding: 0.45rem 1.5rem;
-  background: rgba(104,90,255,0.2);
-  border: 1px solid rgba(104,90,255,0.4);
+  background: var(--nx-raised);
+  border: 1px solid var(--nx-line);
   border-radius: 0.5rem;
-  color: #9ccfff; font-weight: 600; font-size: 0.875rem;
+  color: var(--nx-text); font-weight: 600; font-size: 0.875rem;
   cursor: pointer;
   transition: background 0.2s;
 }
-.btn-reintentar:hover { background: rgba(104,90,255,0.35); }
+.btn-reintentar:hover { background: var(--nx-raised); }
 
 /* Transition */
 .modal-enter-active, .modal-leave-active { transition: opacity 0.2s; }

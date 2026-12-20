@@ -6,28 +6,25 @@
         class="pos-backdrop d-flex align-items-center justify-content-center p-3"
         @click.self="pos.cerrarVenta()"
       >
-        <div class="pos-box rounded-4 shadow-lg overflow-hidden d-flex flex-column">
+        <div class="pos-box rounded-4 overflow-hidden d-flex flex-column">
 
           <!-- HEADER -->
           <header class="pos-header d-flex justify-content-between align-items-center px-4 py-3">
             <div class="d-flex align-items-center gap-3">
-              <div class="pos-icon-wrap">
-                <font-awesome-icon icon="shopping-cart" />
-              </div>
               <div>
-                <p class="mb-0 fw-black" style="color: #fff; font-size: 0.95rem">Punto de Venta</p>
+                <p class="mb-0 fw-semibold" style="color: var(--nx-text); font-size: 0.95rem">Punto de venta</p>
                 <p v-if="pos.sesionActual" class="mb-0 d-flex align-items-center gap-1" style="font-size: 0.75rem">
                   <span class="sesion-badge">
-                    <font-awesome-icon icon="stopwatch" style="font-size: 0.6rem" />
+                    <font-awesome-icon icon="stopwatch" style="font-size: 0.75rem" />
                     Sesión: {{ pos.sesionActual.nombre }}
                   </span>
                 </p>
-                <p v-else class="mb-0" style="font-size: 0.75rem; color: rgba(255,255,255,0.4)">
+                <p v-else class="mb-0" style="font-size: 0.75rem; color: var(--nx-muted)">
                   Venta sin sesión
                 </p>
               </div>
             </div>
-            <button class="pos-close-btn" @click="pos.cerrarVenta()">✕</button>
+            <button class="pos-close-btn" aria-label="Cerrar" @click="pos.cerrarVenta()"><font-awesome-icon icon="xmark" /></button>
           </header>
 
           <!-- BODY -->
@@ -39,7 +36,7 @@
               <p class="sec-label">Productos</p>
 
               <div v-if="pos.cargando" class="text-center py-4">
-                <div class="spinner-border spinner-border-sm" style="color: #685aff" />
+                <div class="spinner-border spinner-border-sm" style="color: var(--nx-text)" />
               </div>
 
               <div v-else class="row g-2">
@@ -50,13 +47,13 @@
                 >
                   <div class="producto-card d-flex flex-column justify-content-between gap-2 p-3 rounded-3">
                     <div>
-                      <p class="mb-0 fw-semibold" style="color: #fff; font-size: 0.85rem">
-                        {{ item.emoji }} {{ item.nombre }}
+                      <p class="mb-0 fw-semibold" style="color: var(--nx-text); font-size: 0.85rem">
+                        {{ item.nombre }}
                       </p>
-                      <p class="mb-0" style="color: #9ccfff; font-size: 0.8rem; font-weight: 700">
+                      <p class="mb-0" style="color: var(--nx-text); font-size: 0.8rem; font-weight: 600">
                         ${{ item.precio }}
                       </p>
-                      <p class="mb-0" style="color: rgba(255,255,255,0.3); font-size: 0.7rem">
+                      <p class="mb-0" style="color: var(--nx-muted); font-size: 0.75rem">
                         Stock: {{ item.stock }}
                       </p>
                     </div>
@@ -108,7 +105,7 @@
                 </div>
 
                 <div v-if="pos.carrito.length === 0" class="ticket-empty">
-                  <font-awesome-icon icon="shopping-cart" style="font-size: 1.4rem; color: rgba(255,255,255,0.15)" />
+                  <font-awesome-icon icon="shopping-cart" style="font-size: 1.4rem; color: var(--nx-muted)" />
                   <p>Carrito vacío</p>
                 </div>
               </div>
@@ -116,7 +113,7 @@
               <hr class="ticket-divider" />
 
               <div class="d-flex justify-content-between align-items-center mb-3">
-                <span style="color: rgba(255,255,255,0.6); font-size: 0.875rem">Total</span>
+                <span style="color: var(--nx-text-2); font-size: 0.875rem">Total</span>
                 <span class="ticket-total">${{ pos.totalCarrito.toFixed(2) }}</span>
               </div>
 
@@ -152,154 +149,152 @@ export default {
 <style scoped>
 .pos-backdrop {
   position: fixed; inset: 0;
-  background: rgba(0,0,0,0.6);
+  background: rgba(0, 0, 0, 0.68);
   z-index: 1050;
-  backdrop-filter: blur(5px);
 }
 
 .pos-box {
   width: 100%;
   max-width: 860px;
   max-height: 90vh;
-  background: #0d0d1a;
-  border: 1px solid rgba(104,90,255,0.25);
+  background: var(--nx-bg);
+  border: 1px solid var(--nx-line);
 }
 
 /* Header */
 .pos-header {
-  background: rgba(104,90,255,0.1);
-  border-bottom: 1px solid rgba(104,90,255,0.2);
+  background: var(--nx-raised);
+  border-bottom: 1px solid var(--nx-line);
 }
 .pos-icon-wrap {
   width: 36px; height: 36px;
-  background: rgba(104,90,255,0.2);
-  border: 1px solid rgba(104,90,255,0.3);
+  background: var(--nx-raised);
+  border: 1px solid var(--nx-line);
   border-radius: 0.5rem;
   display: flex; align-items: center; justify-content: center;
-  color: #9ccfff; font-size: 0.9rem; flex-shrink: 0;
+  color: var(--nx-text); font-size: 0.9rem; flex-shrink: 0;
 }
 .pos-close-btn {
-  background: rgba(255,255,255,0.07);
-  border: 1px solid rgba(255,255,255,0.1);
+  background: var(--nx-raised);
+  border: 1px solid var(--nx-line);
   border-radius: 0.4rem;
-  color: rgba(255,255,255,0.5);
+  color: var(--nx-text-2);
   font-size: 0.85rem;
   padding: 0.2rem 0.55rem;
   cursor: pointer;
   transition: background 0.2s, color 0.2s;
 }
-.pos-close-btn:hover { background: rgba(255,107,107,0.2); color: #ff6b6b; border-color: rgba(255,107,107,0.3); }
+.pos-close-btn:hover { background: var(--nx-danger-soft); color: var(--nx-danger); border-color: var(--nx-danger-line); }
 
 .sesion-badge {
   display: inline-flex; align-items: center; gap: 0.3rem;
   padding: 0.15rem 0.5rem;
-  background: rgba(240,255,195,0.1);
-  border: 1px solid rgba(240,255,195,0.25);
+  background: var(--nx-raised);
+  border: 1px solid var(--nx-line);
   border-radius: 2rem;
-  color: #f0ffc3;
-  font-size: 0.72rem; font-weight: 600;
+  color: var(--nx-text);
+  font-size: 0.75rem; font-weight: 600;
 }
 
 /* Body */
-.pos-body-left { background: #0d0d1a; }
+.pos-body-left { background: var(--nx-bg); }
 
 .sec-label {
-  font-size: 0.7rem; font-weight: 700; text-transform: uppercase;
-  letter-spacing: 0.07em; color: rgba(255,255,255,0.35);
+  font-size: 0.75rem; font-weight: 600; 
+  color: var(--nx-muted);
   margin: 0 0 0.85rem;
 }
 
 /* Producto cards */
 .producto-card {
-  background: rgba(255,255,255,0.03);
-  border: 1px solid rgba(255,255,255,0.07);
+  background: var(--nx-card);
+  border: 1px solid var(--nx-line);
   transition: border-color 0.2s, background 0.2s;
   min-height: 110px;
 }
-.producto-card:hover { border-color: rgba(104,90,255,0.3); background: rgba(104,90,255,0.05); }
+.producto-card:hover { border-color: var(--nx-line); background: var(--nx-raised); }
 
 .qty-btn {
   width: 28px; height: 28px;
-  background: rgba(104,90,255,0.15);
-  border: 1px solid rgba(104,90,255,0.3);
+  background: var(--nx-raised);
+  border: 1px solid var(--nx-line);
   border-radius: 0.35rem;
-  color: #9ccfff; font-size: 1rem; font-weight: 700;
+  color: var(--nx-text); font-size: 1rem; font-weight: 600;
   cursor: pointer; display: flex; align-items: center; justify-content: center;
   transition: background 0.15s;
 }
-.qty-btn:hover { background: rgba(104,90,255,0.3); }
+.qty-btn:hover { background: var(--nx-raised); }
 .qty-num {
   min-width: 24px; text-align: center;
-  font-weight: 700; color: #fff; font-size: 0.9rem;
+  font-weight: 600; color: var(--nx-text); font-size: 0.9rem;
 }
 
 .add-btn {
   width: 100%; padding: 0.3rem;
-  background: rgba(104,90,255,0.12);
-  border: 1px solid rgba(104,90,255,0.25);
+  background: var(--nx-raised);
+  border: 1px solid var(--nx-line);
   border-radius: 0.4rem;
-  color: #9ccfff; font-size: 0.78rem; font-weight: 600;
+  color: var(--nx-text); font-size: 0.78rem; font-weight: 600;
   cursor: pointer;
   transition: background 0.15s;
 }
-.add-btn:hover { background: rgba(104,90,255,0.25); }
+.add-btn:hover { background: var(--nx-raised); }
 
 /* Ticket */
 .pos-ticket {
   width: 260px;
   flex-shrink: 0;
-  background: rgba(255,255,255,0.025);
-  border-left: 1px solid rgba(255,255,255,0.07);
+  background: var(--nx-card);
+  border-left: 1px solid var(--nx-line);
 }
 
 .ticket-sesion-row {
   display: flex; align-items: center; gap: 0.4rem;
   padding: 0.4rem 0.6rem;
-  background: rgba(240,255,195,0.06);
-  border: 1px solid rgba(240,255,195,0.15);
+  background: var(--nx-raised);
+  border: 1px solid var(--nx-line);
   border-radius: 0.5rem;
-  color: #f0ffc3; font-size: 0.75rem; font-weight: 600;
+  color: var(--nx-text); font-size: 0.75rem; font-weight: 600;
 }
 
 .ticket-row {
   padding: 0.5rem 0;
-  border-bottom: 1px solid rgba(255,255,255,0.05);
+  border-bottom: 1px solid var(--nx-line);
 }
-.ticket-item-name { color: #fff; font-size: 0.82rem; font-weight: 600; }
+.ticket-item-name { color: var(--nx-text); font-size: 0.82rem; font-weight: 600; }
 .ticket-remove {
   background: none; border: none;
-  color: rgba(255,107,107,0.5); font-size: 0.9rem;
+  color: var(--nx-danger); font-size: 0.9rem;
   cursor: pointer; padding: 0 0.25rem;
   transition: color 0.15s;
 }
-.ticket-remove:hover { color: #ff6b6b; }
-.ticket-qty  { color: rgba(255,255,255,0.4); font-size: 0.75rem; }
-.ticket-price { color: #9ccfff; font-size: 0.82rem; font-weight: 700; }
+.ticket-remove:hover { color: var(--nx-danger); }
+.ticket-qty  { color: var(--nx-muted); font-size: 0.75rem; }
+.ticket-price { color: var(--nx-text); font-size: 0.82rem; font-weight: 600; }
 
 .ticket-empty {
   display: flex; flex-direction: column; align-items: center;
   gap: 0.5rem; padding: 2rem 0;
-  color: rgba(255,255,255,0.25); font-size: 0.8rem;
+  color: var(--nx-muted); font-size: 0.8rem;
 }
 .ticket-empty p { margin: 0; }
 
-.ticket-divider { border-color: rgba(255,255,255,0.08); margin: 0.75rem 0; }
+.ticket-divider { border-color: var(--nx-line); margin: 0.75rem 0; }
 
 .ticket-total {
-  font-size: 1.4rem; font-weight: 900; color: #f0ffc3;
+  font-size: 1.4rem; font-weight: 600; color: var(--nx-text);
 }
 
 .cobrar-btn {
   width: 100%; padding: 0.65rem;
-  background: linear-gradient(135deg, #685aff, #9ccfff);
-  color: #0d0d1a; font-weight: 700; font-size: 0.9rem;
+  background: var(--nx-accent);
+  color: var(--nx-text); font-weight: 600; font-size: 0.9rem;
   border: none; border-radius: 0.5rem;
   cursor: pointer;
-  transition: opacity 0.2s, box-shadow 0.2s;
+  transition: opacity 0.2s;
 }
 .cobrar-btn:hover:not(:disabled) {
   opacity: 0.9;
-  box-shadow: 0 4px 18px rgba(104,90,255,0.35);
 }
 .cobrar-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 

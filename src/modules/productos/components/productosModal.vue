@@ -14,32 +14,26 @@
 
           <div
             v-if="store.modalAbierto"
-            class="modal-panel rounded-4 shadow-lg bg-white overflow-hidden"
+            class="modal-panel rounded-4 overflow-hidden"
           >
 
             <!-- Header -->
             <header
               class="px-4 py-4 d-flex align-items-center justify-content-between"
-              style="background: linear-gradient(135deg, #685aff, #9ccfff)"
+              style="background: var(--nx-card); border-bottom: 1px solid var(--nx-line)"
             >
 
               <div class="d-flex align-items-center gap-3">
 
-                <div
-                  class="rounded-3 d-flex align-items-center justify-content-center"
-                  style="background: rgba(255,255,255,0.2); width: 40px; height: 40px"
-                >
-                  <font-awesome-icon icon="box-open" class="text-white" />
-                </div>
 
                 <div>
-                  <h2 class="text-white fw-black mb-0 fs-5">
+                  <h2 class="text-white fw-semibold mb-0 fs-5">
                     {{ store.productoEditar ? 'Editar producto' : 'Agregar producto' }}
                   </h2>
 
                   <p
                     class="mb-0 small"
-                    style="color: rgba(255,255,255,0.75)"
+                    style="color: var(--nx-text)"
                   >
                     {{ store.productoEditar ? 'Modifica los datos del producto' : 'Completa los datos' }}
                   </p>
@@ -58,7 +52,7 @@
             <div class="px-4 py-4 d-flex flex-column gap-3">
 
               <div>
-                <label class="form-label small fw-bold">
+                <label class="form-label small fw-semibold">
                   Nombre
                 </label>
 
@@ -72,7 +66,7 @@
               <div class="row g-3">
 
                 <div class="col-6">
-                  <label class="form-label small fw-bold">
+                  <label class="form-label small fw-semibold">
                     Precio
                   </label>
 
@@ -85,7 +79,7 @@
                 </div>
 
                 <div class="col-6">
-                  <label class="form-label small fw-bold">
+                  <label class="form-label small fw-semibold">
                     Stock
                   </label>
 
@@ -100,7 +94,7 @@
 
               <div>
 
-                <label class="form-label small fw-bold">
+                <label class="form-label small fw-semibold">
                   Categoría
                 </label>
 
@@ -125,9 +119,9 @@
               </div>
 
               <!-- Puntos -->
-              <div class="rounded-3 p-3" style="background: #f7f5ff; border: 1px solid #e0dbff">
+              <div class="rounded-3 p-3" style="background: var(--nx-raised); border: 1px solid var(--nx-line)">
                 <div class="d-flex align-items-center justify-content-between mb-2">
-                  <label class="form-label small fw-bold mb-0" style="color: #685aff">
+                  <label class="form-label small fw-semibold mb-0" style="color: var(--nx-text)">
                     Disponible con puntos
                   </label>
                   <div class="form-check form-switch mb-0">
@@ -141,7 +135,7 @@
                   </div>
                 </div>
                 <div v-if="form.disponibleConPuntos">
-                  <label class="form-label small fw-semibold" style="color: #685aff">Costo en puntos</label>
+                  <label class="form-label small fw-semibold" style="color: var(--nx-text)">Costo en puntos</label>
                   <input
                     v-model.number="form.costoEnPuntos"
                     type="number"
@@ -160,20 +154,20 @@
             <!-- Footer -->
             <footer
               class="px-4 py-3 d-flex justify-content-end gap-2"
-              style="border-top: 1px solid #f1f0ff"
+              style="border-top: 1px solid var(--nx-line)"
             >
 
               <button
                 class="btn btn-sm fw-semibold rounded-3 px-4"
-                style="background-color: #f1f0ff; color: #685aff"
+                style="background-color: var(--nx-raised); color: var(--nx-text)"
                 @click="store.cerrarModal()"
               >
                 Cancelar
               </button>
 
               <button
-                class="btn btn-sm fw-black text-white rounded-3 px-4"
-                style="background-color: #685aff"
+                class="btn btn-sm fw-semibold text-white rounded-3 px-4"
+                style="background-color: var(--nx-accent)"
                 :disabled="store.isLoading"
                 @click="guardar"
               >
@@ -255,8 +249,7 @@ export default {
 .modal-backdrop-custom {
   position: fixed;
   inset: 0;
-  background: rgba(15, 10, 40, 0.55);
-  backdrop-filter: blur(4px);
+  background: rgba(0, 0, 0, 0.68);
   z-index: 1050;
   display: flex;
   align-items: center;
@@ -265,6 +258,8 @@ export default {
 }
 
 .modal-panel {
+  background: var(--nx-card);
+  border: 1px solid var(--nx-line);
   width: 100%;
   max-width: 480px;
   max-height: 90vh;
@@ -284,7 +279,7 @@ export default {
 .slide-up-enter-active,
 .slide-up-leave-active {
   transition:
-    transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
+    transform 0.2s var(--nx-ease),
     opacity 0.25s ease;
 }
 

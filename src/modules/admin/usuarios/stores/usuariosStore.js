@@ -1,8 +1,7 @@
 import { defineStore } from 'pinia'
-import Swal from 'sweetalert2'
+import Swal from '@/service/alerts'
 import api from '@/service/api.js'
 
-const SWAL_DARK = { background: '#12122a', color: '#fff', confirmButtonColor: '#685aff' }
 
 export const useUsuariosStore = defineStore('usuarios', {
   state: () => ({
@@ -24,15 +23,14 @@ export const useUsuariosStore = defineStore('usuarios', {
       }
     },
 
-    async crearUsuario({ name, email, password, role }) {
+    async crearUsuario({ name, email, password, rol }) {
       try {
         this.isLoading = true
-        const { data } = await api.post('users', { name, email, password, role })
+        const { data } = await api.post('users', { name, email, password, rol })
         this.usuarios.push(data.user ?? data)
         Swal.fire({
           icon: 'success',
           title: 'Usuario creado',
-          ...SWAL_DARK,
           timer: 1500,
           showConfirmButton: false,
         })
@@ -44,7 +42,6 @@ export const useUsuariosStore = defineStore('usuarios', {
           icon: 'error',
           title: 'Error',
           text: e?.response?.data?.message ?? 'No se pudo crear el usuario',
-          ...SWAL_DARK,
         })
         return false
       } finally {
@@ -58,19 +55,17 @@ export const useUsuariosStore = defineStore('usuarios', {
         text: 'Esta acción no se puede deshacer',
         icon: 'warning',
         showCancelButton: true,
-        confirmButtonColor: '#ef4444',
         confirmButtonText: 'Eliminar',
         cancelButtonText: 'Cancelar',
-        ...SWAL_DARK,
       })
       if (!result.isConfirmed) return
       try {
         await api.delete(`users/${id}`)
         this.usuarios = this.usuarios.filter((u) => u.id !== id)
-        Swal.fire({ icon: 'success', title: 'Eliminado', ...SWAL_DARK, timer: 1200, showConfirmButton: false })
+        Swal.fire({ icon: 'success', title: 'Eliminado', timer: 1200, showConfirmButton: false })
       } catch (e) {
         console.error(e)
-        Swal.fire({ icon: 'error', title: 'Error', text: 'No se pudo eliminar', ...SWAL_DARK })
+        Swal.fire({ icon: 'error', title: 'Error', text: 'No se pudo eliminar' })
       }
     },
   },

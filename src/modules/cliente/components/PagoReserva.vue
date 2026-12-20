@@ -6,7 +6,7 @@
         class="pago-backdrop d-flex align-items-center justify-content-center p-3"
         @click.self="cerrar"
       >
-        <div class="pago-box rounded-4 shadow-lg d-flex flex-column">
+        <div class="pago-box rounded-4 d-flex flex-column">
 
           <!-- HEADER -->
           <header class="pago-header px-4 py-3 d-flex justify-content-between align-items-center">
@@ -15,19 +15,19 @@
                 <font-awesome-icon icon="credit-card" />
               </div>
               <div>
-                <p class="mb-0 fw-bold" style="color: #fff; font-size: 0.95rem">Pagar reservación</p>
-                <p class="mb-0" style="color: rgba(255,255,255,0.45); font-size: 0.78rem">
-                  Total: <span style="color: #f0ffc3; font-weight: 700">${{ total }} MXN</span>
+                <p class="mb-0 fw-semibold" style="color: var(--nx-text); font-size: 0.95rem">Pagar reservación</p>
+                <p class="mb-0" style="color: var(--nx-text-2); font-size: 0.78rem">
+                  Total: <span style="color: var(--nx-text); font-weight: 600">${{ total }} MXN</span>
                 </p>
               </div>
             </div>
-            <button class="btn-cerrar" :disabled="procesando" @click="cerrar">✕</button>
+            <button class="btn-cerrar" aria-label="Cerrar" :disabled="procesando" @click="cerrar"><font-awesome-icon icon="xmark" /></button>
           </header>
 
           <!-- CARGANDO SDK -->
           <div v-if="estado === 'cargando'" class="p-5 text-center">
-            <div class="spinner-border mb-3" style="color: #685aff; width: 2rem; height: 2rem;" />
-            <p style="color: rgba(255,255,255,0.4); font-size: 0.875rem">Cargando formulario de pago…</p>
+            <div class="spinner-border mb-3" style="color: var(--nx-text); width: 2rem; height: 2rem;" />
+            <p style="color: var(--nx-muted); font-size: 0.875rem">Cargando formulario de pago…</p>
           </div>
 
           <!-- ERROR INIT -->
@@ -35,8 +35,8 @@
             <div class="result-icon error-icon mx-auto mb-3">
               <font-awesome-icon icon="times" />
             </div>
-            <p class="fw-bold mb-1" style="color: #ff6b6b">No se pudo cargar el formulario</p>
-            <p class="mb-3" style="color: rgba(255,255,255,0.4); font-size: 0.85rem">{{ mensajeError }}</p>
+            <p class="fw-semibold mb-1" style="color: var(--nx-danger)">No se pudo cargar el formulario</p>
+            <p class="mb-3" style="color: var(--nx-muted); font-size: 0.85rem">{{ mensajeError }}</p>
             <button class="btn-reintentar" @click="iniciarMP">Reintentar</button>
           </div>
 
@@ -45,8 +45,8 @@
             <div class="result-icon success-icon mx-auto mb-3">
               <font-awesome-icon icon="check" />
             </div>
-            <p class="fw-black mb-1" style="color: #6dffaa; font-size: 1.1rem">¡Pago exitoso!</p>
-            <p style="color: rgba(255,255,255,0.4); font-size: 0.875rem">Tu reservación ha sido confirmada</p>
+            <p class="fw-semibold mb-1" style="color: var(--nx-ok); font-size: 1.1rem">Pago aprobado</p>
+            <p style="color: var(--nx-muted); font-size: 0.875rem">Tu reservación ha sido confirmada</p>
           </div>
 
           <!-- FORMULARIO (siempre en DOM para que MP inyecte iframes) -->
@@ -88,7 +88,7 @@
 
               <!-- Identificación (opcional) -->
               <div class="campo-grupo mb-4">
-                <label class="campo-label">RFC <span style="color:rgba(255,255,255,0.3);font-weight:400">(opcional)</span></label>
+                <label class="campo-label">RFC <span style="color:var(--nx-muted);font-weight:400">(opcional)</span></label>
                 <input
                   id="mp-identificationNumber"
                   type="text"
@@ -120,7 +120,7 @@
                 </template>
               </button>
 
-              <p class="text-center mt-3 mb-0" style="font-size: 0.72rem; color: rgba(255,255,255,0.25)">
+              <p class="text-center mt-3 mb-0" style="font-size: 0.75rem; color: var(--nx-muted)">
                 <font-awesome-icon icon="lock" class="me-1" />
                 Pago seguro procesado por Mercado Pago
               </p>
@@ -137,9 +137,8 @@
 <script>
 import { useClienteStore } from '../store/clienteStore'
 import api from '@/service/api.js'
-import Swal from 'sweetalert2'
+import Swal from '@/service/alerts'
 
-const SWAL_DARK = { background: '#12122a', color: '#fff', confirmButtonColor: '#685aff' }
 const MP_PUBLIC_KEY = import.meta.env.VITE_MP_PUBLIC_KEY
 
 export default {
@@ -361,7 +360,6 @@ export default {
             icon: 'info',
             title: 'Pago pendiente',
             text: 'Tu pago está siendo procesado. Te notificaremos cuando se confirme.',
-            ...SWAL_DARK,
           })
 
         } else {
@@ -371,7 +369,6 @@ export default {
             icon: 'error',
             title: this._tituloRechazo(detail),
             text:  this._mensajeRechazo(detail) ?? data.message ?? 'No se pudo procesar el pago.',
-            ...SWAL_DARK,
           })
         }
 
@@ -382,7 +379,6 @@ export default {
           icon: 'error',
           title: this._tituloRechazo(detail),
           text:  this._mensajeRechazo(detail) ?? e?.response?.data?.message ?? 'No se pudo procesar el pago.',
-          ...SWAL_DARK,
         })
       } finally {
         this.procesando = false
@@ -396,9 +392,8 @@ export default {
 /* Backdrop */
 .pago-backdrop {
   position: fixed; inset: 0;
-  background: rgba(0,0,0,0.65);
+  background: rgba(0, 0, 0, 0.68);
   z-index: 1060;
-  backdrop-filter: blur(6px);
 }
 
 /* Box */
@@ -406,57 +401,57 @@ export default {
   width: 100%;
   max-width: 460px;
   max-height: 92vh;
-  background: #0d0d1a;
-  border: 1px solid rgba(104,90,255,0.3);
+  background: var(--nx-bg);
+  border: 1px solid var(--nx-line);
 }
 
 /* Header */
 .pago-header {
-  background: rgba(104,90,255,0.08);
-  border-bottom: 1px solid rgba(104,90,255,0.2);
+  background: var(--nx-raised);
+  border-bottom: 1px solid var(--nx-line);
   flex-shrink: 0;
 }
 .pago-icon-wrap {
   width: 36px; height: 36px;
-  background: rgba(104,90,255,0.2);
-  border: 1px solid rgba(104,90,255,0.3);
+  background: var(--nx-raised);
+  border: 1px solid var(--nx-line);
   border-radius: 0.5rem;
   display: flex; align-items: center; justify-content: center;
-  color: #9ccfff;
+  color: var(--nx-text);
 }
 .btn-cerrar {
-  background: rgba(255,255,255,0.06);
-  border: 1px solid rgba(255,255,255,0.1);
+  background: var(--nx-raised);
+  border: 1px solid var(--nx-line);
   border-radius: 0.4rem;
-  color: rgba(255,255,255,0.45);
+  color: var(--nx-text-2);
   padding: 0.2rem 0.55rem; font-size: 0.85rem;
-  cursor: pointer; transition: all 0.2s;
+  cursor: pointer; transition: background-color 0.2s, border-color 0.2s, color 0.2s, opacity 0.2s;
 }
-.btn-cerrar:hover:not(:disabled) { background: rgba(255,107,107,0.2); color: #ff6b6b; border-color: rgba(255,107,107,0.3); }
+.btn-cerrar:hover:not(:disabled) { background: var(--nx-danger-soft); color: var(--nx-danger); border-color: var(--nx-danger-line); }
 .btn-cerrar:disabled { opacity: 0.4; cursor: not-allowed; }
 
 /* Campos */
 .campo-grupo { display: flex; flex-direction: column; }
 .campo-label {
   font-size: 0.75rem; font-weight: 600;
-  text-transform: uppercase; letter-spacing: 0.05em;
-  color: rgba(255,255,255,0.4);
+ 
+  color: var(--nx-muted);
   margin-bottom: 0.4rem;
 }
 
 /* Iframes de MP */
 .mp-iframe-field {
   height: 42px;
-  background: rgba(255,255,255,0.06);
-  border: 1px solid rgba(104,90,255,0.25);
+  background: var(--nx-raised);
+  border: 1px solid var(--nx-line);
   border-radius: 0.5rem;
   padding: 0 0.75rem;
   transition: border-color 0.2s;
   /* MP inyecta un iframe adentro — no podemos estilizar el interior */
 }
 .mp-iframe-field:focus-within {
-  border-color: #685aff;
-  box-shadow: 0 0 0 3px rgba(104,90,255,0.15);
+  border-color: var(--nx-control-line);
+  outline: 2px solid var(--nx-text); outline-offset: 1px;
 }
 
 /* Inputs nativos */
@@ -464,37 +459,35 @@ export default {
   display: block; width: 100%;
   height: 42px;
   padding: 0 0.75rem;
-  background: rgba(255,255,255,0.06);
-  border: 1px solid rgba(104,90,255,0.25);
+  background: var(--nx-raised);
+  border: 1px solid var(--nx-line);
   border-radius: 0.5rem;
-  color: #fff; font-size: 0.875rem;
-  outline: none;
+  color: var(--nx-text); font-size: 0.875rem;
   transition: border-color 0.2s, background 0.2s;
 }
-.mp-input::placeholder { color: rgba(255,255,255,0.25); }
+.mp-input::placeholder { color: var(--nx-muted); }
 .mp-input:focus {
-  border-color: #685aff;
-  background: rgba(104,90,255,0.08);
-  box-shadow: 0 0 0 3px rgba(104,90,255,0.15);
+  border-color: var(--nx-control-line);
+  background: var(--nx-raised);
+  outline: 2px solid var(--nx-text); outline-offset: 1px;
 }
-select.mp-input { color: rgba(255,255,255,0.7); }
-select.mp-input option { background: #1a1a2e; color: #fff; }
+select.mp-input { color: var(--nx-text); }
+select.mp-input option { background: var(--nx-card); color: var(--nx-text); }
 
 .flex-1 { flex: 1; min-width: 0; }
 
 /* Botón pagar */
 .btn-pagar {
   padding: 0.75rem;
-  background: linear-gradient(135deg, #685aff, #9ccfff);
-  color: #0d0d1a; font-weight: 700; font-size: 0.95rem;
+  background: var(--nx-accent);
+  color: var(--nx-text); font-weight: 600; font-size: 0.95rem;
   border: none; border-radius: 0.5rem;
   cursor: pointer;
   display: flex; align-items: center; justify-content: center;
-  transition: opacity 0.2s, box-shadow 0.2s;
+  transition: opacity 0.2s;
 }
 .btn-pagar:hover:not(:disabled) {
   opacity: 0.9;
-  box-shadow: 0 4px 20px rgba(104,90,255,0.35);
 }
 .btn-pagar:disabled { opacity: 0.45; cursor: not-allowed; }
 
@@ -504,18 +497,18 @@ select.mp-input option { background: #1a1a2e; color: #fff; }
   display: flex; align-items: center; justify-content: center;
   font-size: 1.8rem;
 }
-.success-icon { background: rgba(109,255,170,0.1); border: 2px solid rgba(109,255,170,0.3); color: #6dffaa; }
-.error-icon   { background: rgba(255,107,107,0.1); border: 2px solid rgba(255,107,107,0.3); color: #ff6b6b; }
+.success-icon { background: var(--nx-ok-soft); border: 2px solid var(--nx-ok-line); color: var(--nx-ok); }
+.error-icon   { background: var(--nx-danger-soft); border: 2px solid var(--nx-danger-line); color: var(--nx-danger); }
 
 .btn-reintentar {
   padding: 0.45rem 1.5rem;
-  background: rgba(104,90,255,0.2);
-  border: 1px solid rgba(104,90,255,0.4);
+  background: var(--nx-raised);
+  border: 1px solid var(--nx-line);
   border-radius: 0.5rem;
-  color: #9ccfff; font-weight: 600;
+  color: var(--nx-text); font-weight: 600;
   cursor: pointer; transition: background 0.2s;
 }
-.btn-reintentar:hover { background: rgba(104,90,255,0.35); }
+.btn-reintentar:hover { background: var(--nx-raised); }
 
 /* Transition */
 .modal-enter-active, .modal-leave-active { transition: opacity 0.2s; }

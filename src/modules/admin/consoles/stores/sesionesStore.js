@@ -200,15 +200,15 @@ export const useSesionesStore = defineStore(
 
         if (porcentaje <= 15) {
 
-          return '#dc3545'
+          return 'var(--nx-danger)'
         }
 
         if (porcentaje <= 40) {
 
-          return '#ffc107'
+          return 'var(--nx-text-2)'
         }
 
-        return '#198754'
+        return 'var(--nx-ok)'
       },
     },
   }

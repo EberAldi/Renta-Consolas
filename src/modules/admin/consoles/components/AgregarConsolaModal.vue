@@ -10,15 +10,12 @@
         <!-- Header -->
         <header class="modal-header-custom">
           <div class="d-flex align-items-center gap-3">
-            <div class="modal-icon">
-              <font-awesome-icon icon="gamepad" />
-            </div>
             <div>
-              <h2 class="modal-title-custom">{{ store.consolaEditar ? 'Editar Consola' : 'Nueva Consola' }}</h2>
+              <h2 class="modal-title-custom">{{ store.consolaEditar ? 'Editar consola' : 'Nueva consola' }}</h2>
               <p class="modal-subtitle">{{ store.consolaEditar ? 'Modifica los datos de la consola' : 'Completa los datos y agrega los controles' }}</p>
             </div>
           </div>
-          <button class="btn-close-custom" @click="cerrar">
+          <button class="btn-close-custom" aria-label="Cerrar" @click="cerrar">
             <font-awesome-icon icon="xmark" />
           </button>
         </header>
@@ -116,6 +113,7 @@
                   </button>
                 </div>
                 <button
+                    aria-label="Eliminar"
                   type="button"
                   class="btn-remove-control"
                   @click="quitarControl(i)"
@@ -265,8 +263,7 @@ export default {
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(15, 10, 40, 0.55);
-  backdrop-filter: blur(4px);
+  background: rgba(0, 0, 0, 0.68);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -275,7 +272,7 @@ export default {
 }
 
 .modal-card {
-  background: #fff;
+  background: var(--nx-card);
   border-radius: 1.25rem;
   width: 100%;
   max-width: 520px;
@@ -283,7 +280,6 @@ export default {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  box-shadow: 0 24px 64px rgba(104, 90, 255, 0.18);
 }
 
 /* Header */
@@ -292,36 +288,24 @@ export default {
   align-items: center;
   justify-content: space-between;
   padding: 1.5rem;
-  border-bottom: 1px solid #f0eeff;
-}
-.modal-icon {
-  width: 44px;
-  height: 44px;
-  background: #685aff;
-  border-radius: 0.75rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #fff;
-  font-size: 1.1rem;
-  flex-shrink: 0;
+  border-bottom: 1px solid var(--nx-line);
 }
 .modal-title-custom {
   font-size: 1rem;
-  font-weight: 900;
-  color: #1a1235;
+  font-weight: 600;
+  color: var(--nx-text);
   margin: 0;
   line-height: 1.2;
 }
 .modal-subtitle {
-  font-size: 0.7rem;
-  color: #9ca3af;
+  font-size: 0.75rem;
+  color: var(--nx-text-2);
   margin: 0;
 }
 .btn-close-custom {
   border: none;
-  background: #f3f4f6;
-  color: #6b7280;
+  background: var(--nx-raised);
+  color: var(--nx-text-2);
   width: 32px;
   height: 32px;
   border-radius: 0.5rem;
@@ -332,7 +316,7 @@ export default {
   flex-shrink: 0;
   transition: background 0.15s;
 }
-.btn-close-custom:hover { background: #e5e7eb; color: #374151; }
+.btn-close-custom:hover { background: var(--nx-raised); color: var(--nx-text); }
 
 /* Body */
 .modal-body-custom {
@@ -345,21 +329,22 @@ export default {
 
 /* Fields */
 .field-group { display: flex; flex-direction: column; gap: 0.375rem; }
-.field-label { font-size: 0.8rem; font-weight: 700; color: #374151; }
-.field-hint { font-size: 0.7rem; color: #9ca3af; margin: 0; }
-.field-error { font-size: 0.7rem; color: #ef4444; }
+.field-label { font-size: 0.8rem; font-weight: 600; color: var(--nx-text); }
+.field-hint { font-size: 0.75rem; color: var(--nx-text-2); margin: 0; }
+.field-error { font-size: 0.75rem; color: var(--nx-danger); }
 
 .field-input {
-  border: 1.5px solid #e5e7eb;
+  background: var(--nx-bg);
+  color: var(--nx-text);
+  border: 1.5px solid var(--nx-line);
   border-radius: 0.625rem;
   padding: 0.625rem 0.875rem;
   font-size: 0.875rem;
-  outline: none;
-  transition: border-color 0.15s, box-shadow 0.15s;
+  transition: border-color 0.15s;
   width: 100%;
 }
-.field-input:focus { border-color: #685aff; box-shadow: 0 0 0 3px rgba(104,90,255,0.1); }
-.field-input--error { border-color: #ef4444; }
+.field-input:focus { border-color: var(--nx-control-line); outline: 2px solid var(--nx-text); outline-offset: 1px; }
+.field-input--error { border-color: var(--nx-danger); }
 .field-input--prefix { padding-left: 2.25rem; }
 
 .input-prefix-wrap { position: relative; }
@@ -369,8 +354,8 @@ export default {
   top: 50%;
   transform: translateY(-50%);
   font-size: 0.875rem;
-  font-weight: 700;
-  color: #685aff;
+  font-weight: 600;
+  color: var(--nx-text);
 }
 
 /* Marcas */
@@ -380,21 +365,21 @@ export default {
   gap: 0.5rem;
 }
 .marca-btn {
-  border: 1.5px solid #e5e7eb;
-  background: #fff;
+  border: 1.5px solid var(--nx-line);
+  background: var(--nx-card);
   border-radius: 0.625rem;
   padding: 0.5rem 0.25rem;
   font-size: 0.78rem;
   font-weight: 600;
-  color: #6b7280;
+  color: var(--nx-text-2);
   cursor: pointer;
-  transition: all 0.15s;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s, opacity 0.15s;
 }
-.marca-btn:hover { border-color: #685aff; color: #685aff; }
+.marca-btn:hover { border-color: var(--nx-control-line); color: var(--nx-text); }
 .marca-btn--active {
-  border-color: #685aff;
-  background: #ede9ff;
-  color: #685aff;
+  border-color: var(--nx-control-line);
+  background: var(--nx-raised);
+  color: var(--nx-text);
 }
 
 /* Controles */
@@ -409,29 +394,29 @@ export default {
   font-size: 0.78rem;
   color: #d1d5db;
   padding: 1rem;
-  border: 1.5px dashed #e5e7eb;
+  border: 1.5px dashed var(--nx-line);
   border-radius: 0.625rem;
 }
 .control-row {
   display: flex;
   align-items: center;
   gap: 0.625rem;
-  background: #fafafa;
-  border: 1.5px solid #f0eeff;
+  background: var(--nx-raised);
+  border: 1.5px solid var(--nx-line);
   border-radius: 0.625rem;
   padding: 0.5rem 0.75rem;
 }
 .control-number {
   width: 24px;
   height: 24px;
-  background: #685aff;
-  color: #fff;
+  background: var(--nx-accent);
+  color: var(--nx-text);
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.7rem;
-  font-weight: 800;
+  font-size: 0.75rem;
+  font-weight: 600;
   flex-shrink: 0;
 }
 .control-estado-group { display: flex; gap: 0.375rem; flex: 1; }
@@ -439,29 +424,29 @@ export default {
   display: flex;
   align-items: center;
   gap: 0.375rem;
-  border: 1.5px solid #e5e7eb;
-  background: #fff;
+  border: 1.5px solid var(--nx-line);
+  background: var(--nx-card);
   border-radius: 0.5rem;
   padding: 0.3rem 0.625rem;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 600;
-  color: #6b7280;
+  color: var(--nx-text-2);
   cursor: pointer;
-  transition: all 0.15s;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s, opacity 0.15s;
 }
-.estado-btn--active { border-color: #22c55e; background: #f0fdf4; color: #22c55e; }
-.estado-btn--danado { border-color: #ef4444; background: #fef2f2; color: #ef4444; }
+.estado-btn--active { border-color: var(--nx-ok); background: #f0fdf4; color: var(--nx-ok); }
+.estado-btn--danado { border-color: var(--nx-danger); background: #fef2f2; color: var(--nx-danger); }
 .estado-dot {
   width: 7px;
   height: 7px;
   border-radius: 50%;
 }
-.estado-dot--disponible { background: #22c55e; }
-.estado-dot--danado { background: #ef4444; }
+.estado-dot--disponible { background: var(--nx-ok); }
+.estado-dot--danado { background: var(--nx-danger); }
 .btn-remove-control {
   border: none;
-  background: #fee2e2;
-  color: #ef4444;
+  background: var(--nx-danger-soft);
+  color: var(--nx-danger);
   width: 28px;
   height: 28px;
   border-radius: 0.5rem;
@@ -469,7 +454,7 @@ export default {
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   flex-shrink: 0;
   transition: background 0.15s;
 }
@@ -478,32 +463,32 @@ export default {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  border: 1.5px dashed #685aff;
+  border: 1.5px dashed var(--nx-control-line);
   background: transparent;
-  color: #685aff;
+  color: var(--nx-text);
   border-radius: 0.625rem;
   padding: 0.5rem 1rem;
   font-size: 0.78rem;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
   width: 100%;
   justify-content: center;
   transition: background 0.15s;
 }
-.btn-add-control:hover { background: #ede9ff; }
+.btn-add-control:hover { background: var(--nx-raised); }
 
 /* Footer */
 .modal-footer-custom {
   padding: 1.25rem 1.5rem;
-  border-top: 1px solid #f0eeff;
+  border-top: 1px solid var(--nx-line);
   display: flex;
   justify-content: flex-end;
   gap: 0.75rem;
 }
 .btn-cancel {
-  border: 1.5px solid #e5e7eb;
-  background: #fff;
-  color: #6b7280;
+  border: 1.5px solid var(--nx-line);
+  background: var(--nx-card);
+  color: var(--nx-text-2);
   border-radius: 0.625rem;
   padding: 0.6rem 1.25rem;
   font-size: 0.875rem;
@@ -513,13 +498,13 @@ export default {
 }
 .btn-cancel:hover { background: #f9fafb; }
 .btn-submit {
-  background: #685aff;
+  background: var(--nx-accent);
   border: none;
-  color: #fff;
+  color: var(--nx-text);
   border-radius: 0.625rem;
   padding: 0.6rem 1.5rem;
   font-size: 0.875rem;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
   display: flex;
   align-items: center;

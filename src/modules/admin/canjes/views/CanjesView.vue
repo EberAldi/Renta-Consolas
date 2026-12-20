@@ -4,9 +4,6 @@
     <!-- Header -->
     <header>
       <h1 class="page-title d-flex align-items-center gap-3">
-        <div class="page-icon">
-          <font-awesome-icon icon="qrcode" />
-        </div>
         Canjear puntos
       </h1>
       <p class="page-sub">Escanea o ingresa el código del cliente para confirmar la entrega</p>
@@ -19,9 +16,9 @@
       <div v-if="estado === 'idle'" class="d-flex flex-column gap-4">
         <div class="text-center">
           <div class="qr-placeholder mx-auto mb-3">
-            <font-awesome-icon icon="qrcode" style="font-size: 3rem; color: rgba(104,90,255,0.3)" />
+            <font-awesome-icon icon="qrcode" style="font-size: 3rem; color: var(--nx-text)" />
           </div>
-          <p class="mb-0" style="color: rgba(255,255,255,0.45); font-size: 0.875rem">
+          <p class="mb-0" style="color: var(--nx-text-2); font-size: 0.875rem">
             Ingresa el código de 8 caracteres o pega el token del QR
           </p>
         </div>
@@ -44,8 +41,8 @@
 
       <!-- CARGANDO -->
       <div v-else-if="estado === 'cargando'" class="text-center py-5">
-        <div class="spinner-border mb-3" style="color: #685aff; width: 2.5rem; height: 2.5rem" />
-        <p style="color: rgba(255,255,255,0.4)">Verificando código…</p>
+        <div class="spinner-border mb-3" style="color: var(--nx-text); width: 2.5rem; height: 2.5rem" />
+        <p style="color: var(--nx-muted)">Verificando código…</p>
       </div>
 
       <!-- LISTO: mostrar qué entregar -->
@@ -59,7 +56,7 @@
         <!-- Puntos usados -->
         <div class="info-box text-center">
           <p class="info-label">Puntos descontados</p>
-          <p class="info-value" style="color: #f0ffc3">{{ canje.puntosUsados }} pts</p>
+          <p class="info-value" style="color: var(--nx-text)">{{ canje.puntosUsados }} pts</p>
         </div>
 
         <!-- Productos a entregar -->
@@ -93,10 +90,10 @@
       <!-- CANJEADO EXITOSO -->
       <div v-else-if="estado === 'canjeado'" class="text-center py-3">
         <div class="result-icon result-success mx-auto mb-3">
-          <font-awesome-icon icon="check" style="font-size: 2rem; color: #6dffaa" />
+          <font-awesome-icon icon="check" style="font-size: 2rem; color: var(--nx-ok)" />
         </div>
-        <h2 class="fw-black mb-1" style="color: #6dffaa">¡Entrega confirmada!</h2>
-        <p style="color: rgba(255,255,255,0.45); font-size: 0.875rem">
+        <h2 class="fw-semibold mb-1" style="color: var(--nx-ok)">Entrega confirmada</h2>
+        <p style="color: var(--nx-text-2); font-size: 0.875rem">
           El canje fue registrado correctamente
         </p>
         <button class="btn-confirmar mt-4 px-5" @click="resetear">
@@ -107,10 +104,10 @@
       <!-- YA CANJEADO (400) -->
       <div v-else-if="estado === 'yaCanjeado'" class="text-center py-3">
         <div class="result-icon result-warn mx-auto mb-3">
-          <font-awesome-icon icon="times" style="font-size: 2rem; color: #f0ffc3" />
+          <font-awesome-icon icon="times" style="font-size: 2rem; color: var(--nx-text)" />
         </div>
-        <h2 class="fw-bold mb-1" style="color: #f0ffc3">Ya fue canjeado</h2>
-        <p style="color: rgba(255,255,255,0.4); font-size: 0.875rem">
+        <h2 class="fw-semibold mb-1" style="color: var(--nx-text)">Ya fue canjeado</h2>
+        <p style="color: var(--nx-muted); font-size: 0.875rem">
           {{ canje?.canjeadoEn ? `Canjeado el ${formatFecha(canje.canjeadoEn)}` : 'Este código ya fue utilizado' }}
         </p>
         <button class="btn-cancelar mt-4 px-5" @click="resetear">
@@ -121,10 +118,10 @@
       <!-- NO ENCONTRADO (404) -->
       <div v-else-if="estado === 'noEncontrado'" class="text-center py-3">
         <div class="result-icon result-error mx-auto mb-3">
-          <font-awesome-icon icon="times" style="font-size: 2rem; color: #ff6b6b" />
+          <font-awesome-icon icon="times" style="font-size: 2rem; color: var(--nx-danger)" />
         </div>
-        <h2 class="fw-bold mb-1" style="color: #ff6b6b">Código no válido</h2>
-        <p style="color: rgba(255,255,255,0.4); font-size: 0.875rem">
+        <h2 class="fw-semibold mb-1" style="color: var(--nx-danger)">Código no válido</h2>
+        <p style="color: var(--nx-muted); font-size: 0.875rem">
           No se encontró ningún canje con ese código
         </p>
         <button class="btn-cancelar mt-4 px-5" @click="resetear">
@@ -135,10 +132,10 @@
       <!-- ERROR GENÉRICO -->
       <div v-else-if="estado === 'error'" class="text-center py-3">
         <div class="result-icon result-error mx-auto mb-3">
-          <font-awesome-icon icon="times" style="font-size: 2rem; color: #ff6b6b" />
+          <font-awesome-icon icon="times" style="font-size: 2rem; color: var(--nx-danger)" />
         </div>
-        <h2 class="fw-bold mb-1" style="color: #ff6b6b">Ocurrió un error</h2>
-        <p style="color: rgba(255,255,255,0.4); font-size: 0.875rem">{{ mensajeError }}</p>
+        <h2 class="fw-semibold mb-1" style="color: var(--nx-danger)">Ocurrió un error</h2>
+        <p style="color: var(--nx-muted); font-size: 0.875rem">{{ mensajeError }}</p>
         <button class="btn-cancelar mt-4 px-5" @click="resetear">
           Reintentar
         </button>
@@ -226,64 +223,54 @@ export default {
 <style scoped>
 .page-title {
   font-size: 1.5rem;
-  font-weight: 900;
-  color: #fff;
+  font-weight: 600;
+  color: var(--nx-text);
   margin: 0 0 0.3rem;
 }
 .page-sub {
   font-size: 0.875rem;
-  color: rgba(255,255,255,0.4);
+  color: var(--nx-muted);
   margin: 0;
-}
-.page-icon {
-  width: 44px; height: 44px;
-  background: rgba(104,90,255,0.2);
-  border: 1px solid rgba(104,90,255,0.35);
-  border-radius: 0.75rem;
-  display: flex; align-items: center; justify-content: center;
-  color: #9ccfff; font-size: 1.1rem;
-  flex-shrink: 0;
 }
 
 .canje-card {
   width: 100%;
   max-width: 480px;
-  background: rgba(255,255,255,0.025);
-  border: 1px solid rgba(104,90,255,0.2);
+  background: var(--nx-card);
+  border: 1px solid var(--nx-line);
   border-radius: 1.25rem;
   padding: 2rem;
 }
 
 .qr-placeholder {
   width: 100px; height: 100px;
-  background: rgba(104,90,255,0.06);
-  border: 2px dashed rgba(104,90,255,0.2);
+  background: var(--nx-raised);
+  border: 2px dashed var(--nx-line);
   border-radius: 1rem;
   display: flex; align-items: center; justify-content: center;
 }
 
 .codigo-input {
-  background: rgba(255,255,255,0.05);
-  border: 1.5px solid rgba(104,90,255,0.3);
+  background: var(--nx-raised);
+  border: 1.5px solid var(--nx-line);
   border-radius: 0.75rem;
   padding: 0.75rem 1rem;
-  color: #fff;
+  color: var(--nx-text);
   font-size: 1.1rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  outline: none;
+  font-weight: 600;
+ 
   transition: border-color 0.2s;
-  text-transform: uppercase;
+  
 }
-.codigo-input::placeholder { color: rgba(255,255,255,0.2); font-weight: 400; letter-spacing: 0; }
-.codigo-input:focus { border-color: #685aff; }
+.codigo-input::placeholder { color: var(--nx-muted); font-weight: 400; }
+.codigo-input:focus { border-color: var(--nx-control-line); }
 
 .btn-buscar {
-  background: #685aff;
+  background: var(--nx-accent);
   border: none;
   border-radius: 0.75rem;
-  color: #fff;
-  font-weight: 700;
+  color: var(--nx-text);
+  font-weight: 600;
   font-size: 0.875rem;
   padding: 0 1.25rem;
   display: flex; align-items: center; gap: 0.5rem;
@@ -300,58 +287,58 @@ export default {
   padding: 0.35rem 1rem;
   border-radius: 2rem;
   font-size: 0.8rem;
-  font-weight: 700;
+  font-weight: 600;
 }
 .status-pending {
-  background: rgba(240,255,195,0.1);
-  border: 1px solid rgba(240,255,195,0.25);
-  color: #f0ffc3;
+  background: var(--nx-raised);
+  border: 1px solid var(--nx-line);
+  color: var(--nx-text);
 }
 .status-dot {
   width: 7px; height: 7px;
   border-radius: 50%;
   flex-shrink: 0;
 }
-.dot-pending { background: #f0ffc3; animation: blink 1.2s infinite; }
+.dot-pending { background: var(--nx-raised); }
 @keyframes blink { 0%,100% { opacity:1 } 50% { opacity:0.2 } }
 
 /* Info box */
 .info-box {
-  background: rgba(255,255,255,0.04);
-  border: 1px solid rgba(255,255,255,0.07);
+  background: var(--nx-raised);
+  border: 1px solid var(--nx-line);
   border-radius: 0.75rem;
   padding: 1rem;
 }
-.info-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.07em; color: rgba(255,255,255,0.35); margin: 0 0 0.25rem; }
-.info-value { font-size: 2rem; font-weight: 900; margin: 0; }
+.info-label { font-size: 0.75rem; color: var(--nx-muted); margin: 0 0 0.25rem; }
+.info-value { font-size: 2rem; font-weight: 600; margin: 0; }
 
 /* Section label */
-.section-label { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: rgba(255,255,255,0.4); }
+.section-label { font-size: 0.75rem; font-weight: 600; color: var(--nx-muted); }
 
 /* Producto row */
 .producto-row {
   display: flex; align-items: center; gap: 0.75rem;
   padding: 0.75rem 1rem;
-  background: rgba(255,255,255,0.04);
-  border: 1px solid rgba(255,255,255,0.07);
+  background: var(--nx-raised);
+  border: 1px solid var(--nx-line);
   border-radius: 0.625rem;
 }
 .producto-qty {
   min-width: 36px; height: 36px;
-  background: rgba(104,90,255,0.2);
+  background: var(--nx-raised);
   border-radius: 0.5rem;
   display: flex; align-items: center; justify-content: center;
-  font-size: 0.8rem; font-weight: 800; color: #9ccfff;
+  font-size: 0.8rem; font-weight: 600; color: var(--nx-text);
 }
-.producto-nombre { font-size: 0.9rem; font-weight: 700; color: #fff; }
+.producto-nombre { font-size: 0.9rem; font-weight: 600; color: var(--nx-text); }
 
 /* Buttons */
 .btn-confirmar {
-  background: #685aff;
+  background: var(--nx-accent);
   border: none;
   border-radius: 0.75rem;
-  color: #fff;
-  font-weight: 700;
+  color: var(--nx-text);
+  font-weight: 600;
   font-size: 0.875rem;
   padding: 0.75rem 1.25rem;
   display: flex; align-items: center; justify-content: center;
@@ -362,10 +349,10 @@ export default {
 .btn-confirmar:not(:disabled):hover { opacity: 0.85; }
 
 .btn-cancelar {
-  background: rgba(255,255,255,0.05);
-  border: 1px solid rgba(255,255,255,0.1);
+  background: var(--nx-raised);
+  border: 1px solid var(--nx-line);
   border-radius: 0.75rem;
-  color: rgba(255,255,255,0.5);
+  color: var(--nx-text-2);
   font-weight: 600;
   font-size: 0.875rem;
   padding: 0.75rem 1.25rem;
@@ -373,7 +360,7 @@ export default {
   cursor: pointer;
   transition: background 0.2s;
 }
-.btn-cancelar:hover { background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.7); }
+.btn-cancelar:hover { background: var(--nx-raised); color: var(--nx-text); }
 
 /* Result icons */
 .result-icon {
@@ -381,7 +368,7 @@ export default {
   border-radius: 50%;
   display: flex; align-items: center; justify-content: center;
 }
-.result-success { background: rgba(109,255,170,0.1); border: 2px solid rgba(109,255,170,0.25); }
-.result-warn    { background: rgba(240,255,195,0.1); border: 2px solid rgba(240,255,195,0.25); }
-.result-error   { background: rgba(255,107,107,0.1); border: 2px solid rgba(255,107,107,0.25); }
+.result-success { background: var(--nx-ok-soft); border: 2px solid var(--nx-ok-line); }
+.result-warn    { background: var(--nx-raised); border: 2px solid var(--nx-line); }
+.result-error   { background: var(--nx-danger-soft); border: 2px solid var(--nx-danger-line); }
 </style>

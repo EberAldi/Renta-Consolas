@@ -1,1193 +1,401 @@
 <template>
-  <div class="kairo-root">
-    <div class="bg-grid" />
+  <div class="nx landing">
+    <header class="nav">
+      <div class="wrap nav-inner">
+        <a href="#inicio" class="nx-wordmark">NXSUS</a>
 
-    <!-- ═══════════════ NAV ═══════════════ -->
-    <nav class="kairo-nav" :class="{ 'nav-scrolled': scrolled }">
-      <div class="nav-inner">
-        <div class="nav-brand" @click="scrollTo('inicio')">
-          <div class="brand-icon">
-            <font-awesome-icon icon="gamepad" />
-          </div>
-          <span>KAIRO</span>
+        <nav class="nav-links" aria-label="Secciones">
+          <a v-for="link in navLinks" :key="link.id" :href="`#${link.id}`">{{ link.label }}</a>
+        </nav>
+
+        <div class="nav-actions">
+          <router-link to="/login" class="nav-staff">Empleado</router-link>
+          <router-link to="/login-cliente" class="nx-btn nx-btn--secondary nx-btn--sm">Iniciar sesión</router-link>
         </div>
 
-        <ul class="nav-links d-none d-lg-flex">
-          <li v-for="link in navLinks" :key="link.id">
-            <button class="nav-link-btn" @click="scrollTo(link.id)">{{ link.label }}</button>
-          </li>
-        </ul>
-
-        <div class="nav-actions d-none d-lg-flex">
-          <router-link to="/login" class="btn-ghost">Empleado</router-link>
-          <router-link to="/login-cliente" class="btn-primary-sm">Iniciar sesión</router-link>
-        </div>
-
-        <button class="hamburger d-lg-none" @click="mobileOpen = !mobileOpen">
-          <font-awesome-icon :icon="mobileOpen ? 'times' : 'bars'" />
+        <button
+          type="button"
+          class="nav-toggle"
+          :aria-expanded="mobileOpen"
+          aria-controls="menu-movil"
+          @click="mobileOpen = !mobileOpen"
+        >
+          {{ mobileOpen ? 'Cerrar' : 'Menú' }}
         </button>
       </div>
 
-      <transition name="slide-nav">
-        <div v-if="mobileOpen" class="mobile-menu">
-          <button v-for="link in navLinks" :key="link.id" class="mobile-link" @click="scrollTo(link.id)">
-            {{ link.label }}
-          </button>
-          <div class="mobile-actions">
-            <router-link to="/login" class="btn-ghost w-100 text-center" @click="mobileOpen=false">Empleado</router-link>
-            <router-link to="/login-cliente" class="btn-primary-sm w-100 text-center" @click="mobileOpen=false">Iniciar sesión</router-link>
-          </div>
-        </div>
-      </transition>
-    </nav>
+      <nav v-if="mobileOpen" id="menu-movil" class="wrap mobile-menu" aria-label="Menú">
+        <a v-for="link in navLinks" :key="link.id" :href="`#${link.id}`" @click="mobileOpen = false">{{ link.label }}</a>
+        <router-link to="/login-cliente">Iniciar sesión</router-link>
+        <router-link to="/login">Empleado</router-link>
+      </nav>
+    </header>
 
-    <!-- ═══════════════ HERO ═══════════════ -->
-    <section id="inicio" class="hero-section">
-      <div class="hero-glow hero-glow--1" />
-      <div class="hero-glow hero-glow--2" />
-
-      <div class="container-xl hero-content">
-        <div class="row align-items-center gy-5">
-          <div class="col-12 col-lg-7">
-            <div class="hero-badge animate-on-scroll">
-              <font-awesome-icon icon="fire" class="me-2" style="color:#f0ffc3" />
-              La nueva forma de rentar videojuegos
-            </div>
-            <h1 class="hero-title animate-on-scroll">
-              Renta tus<br />
-              <span class="gradient-text">videojuegos</span><br />
-              favoritos
-            </h1>
-            <p class="hero-sub animate-on-scroll">
-              Accede a cientos de títulos sin gastar de más. Elige tu consola, reserva en minutos y disfruta al máximo.
-            </p>
-            <div class="hero-btns animate-on-scroll">
-              <router-link to="/registro" class="btn-hero-primary">
-                <font-awesome-icon icon="user-plus" class="me-2" />
-                Registrarse gratis
-              </router-link>
-              <router-link to="/login-cliente" class="btn-hero-ghost">
-                Iniciar sesión
-                <font-awesome-icon icon="arrow-right" class="ms-2" />
-              </router-link>
-            </div>
-            <p class="hero-employee-link animate-on-scroll">
-              ¿Eres empleado?
-              <router-link to="/login" style="color:#9ccfff; text-decoration:none; font-weight:600">
-                Accede aquí
-              </router-link>
-            </p>
-          </div>
-
-          <div class="col-12 col-lg-5">
-            <div class="hero-visual animate-on-scroll">
-              <div class="visual-card visual-card--main">
-                <div class="vc-header">
-                  <div class="vc-dots">
-                    <span /><span /><span />
-                  </div>
-                  <span class="vc-title">Kairo Gaming</span>
-                </div>
-                <div class="vc-body">
-                  <div class="vc-game" v-for="g in previewGames" :key="g.name">
-                    <div class="vc-game-icon" :style="{ background: g.bg }">
-                      <font-awesome-icon :icon="g.icon" :style="{ color: g.color }" />
-                    </div>
-                    <div class="vc-game-info">
-                      <p class="vc-game-name">{{ g.name }}</p>
-                      <p class="vc-game-plat">{{ g.platform }}</p>
-                    </div>
-                    <span class="vc-game-badge" :style="{ background: g.badgeBg, color: g.badgeColor }">
-                      {{ g.status }}
-                    </span>
-                  </div>
-                </div>
-              </div>
-              <div class="visual-pill visual-pill--top">
-                <font-awesome-icon icon="gamepad" class="me-2" style="color:#685aff" />
-                +500 títulos
-              </div>
-              <div class="visual-pill visual-pill--bottom">
-                <font-awesome-icon icon="star" class="me-2" style="color:#f0ffc3" />
-                4.9 ★ rating
-              </div>
+    <main>
+      <section id="inicio" class="hero">
+        <div class="wrap hero-text">
+          <h1>Aparta tu consola y llega directo a jugar</h1>
+          <div class="hero-side">
+            <p>Renta PlayStation, Xbox, Switch o PC por hora en nuestro local del centro de Oaxaca</p>
+            <div class="hero-actions">
+              <router-link to="/registro" class="nx-btn nx-btn--primary">Crear cuenta</router-link>
+              <router-link to="/login-cliente" class="nx-btn nx-btn--secondary">Iniciar sesión</router-link>
             </div>
           </div>
         </div>
-      </div>
 
-      <!-- Stats -->
-      <div class="stats-bar animate-on-scroll">
-        <div class="container-xl">
-          <div class="stats-row">
-            <div class="stat-item" v-for="s in stats" :key="s.label">
-              <p class="stat-num">{{ s.value }}</p>
-              <p class="stat-label">{{ s.label }}</p>
-            </div>
+        <div class="wrap">
+          <GameShelf />
+          <ul class="shelf-labels">
+            <li>Desde <b>$30</b> la hora</li>
+            <li>Sesiones de <b>1 a 4 horas</b></li>
+            <li><b>10 puntos</b> por hora jugada</li>
+            <li>Hoy abrimos de <b>{{ horarioHoy }}</b></li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="servicios" class="wrap section split">
+        <h2>Qué puedes hacer en NXSUS</h2>
+        <dl class="rows">
+          <div v-for="s in services" :key="s.title">
+            <dt>{{ s.title }}</dt>
+            <dd>{{ s.desc }}</dd>
           </div>
-        </div>
-      </div>
-    </section>
+        </dl>
+      </section>
 
-    <!-- ═══════════════ SERVICIOS ═══════════════ -->
-    <section id="servicios" class="kairo-section">
-      <div class="container-xl">
-        <div class="section-header animate-on-scroll">
-          <span class="section-tag">Servicios</span>
-          <h2 class="section-title">¿Qué ofrecemos?</h2>
-          <p class="section-sub">Todo lo que necesitas para una experiencia de gaming completa</p>
-        </div>
-        <div class="row g-4 mt-2">
-          <div class="col-12 col-sm-6 col-lg-4" v-for="svc in services" :key="svc.title">
-            <div class="svc-card animate-on-scroll">
-              <div class="svc-icon" :style="{ background: svc.bg, border: '1px solid ' + svc.border }">
-                <font-awesome-icon :icon="svc.icon" :style="{ color: svc.color }" />
-              </div>
-              <h3 class="svc-title">{{ svc.title }}</h3>
-              <p class="svc-desc">{{ svc.desc }}</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ═══════════════ CONSOLAS ═══════════════ -->
-    <section id="consolas" class="kairo-section section-alt">
-      <div class="container-xl">
-        <div class="section-header animate-on-scroll">
-          <span class="section-tag">Plataformas</span>
-          <h2 class="section-title">Consolas disponibles</h2>
-          <p class="section-sub">Renta para tu plataforma favorita, tenemos todas</p>
-        </div>
-        <div class="row g-3 mt-2 justify-content-center">
-          <div class="col-6 col-md-4 col-lg-2" v-for="c in consoles" :key="c.name">
-            <div class="console-card animate-on-scroll" :style="{ '--accent': c.color }">
-              <div class="console-icon">
-                <font-awesome-icon :icon="c.icon" :style="{ color: c.color, fontSize: '2rem' }" />
-              </div>
-              <p class="console-name">{{ c.name }}</p>
-              <p class="console-count">{{ c.games }}+ juegos</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ═══════════════ PROMOCIONES ═══════════════ -->
-    <section id="promociones" class="kairo-section">
-      <div class="container-xl">
-        <div class="section-header animate-on-scroll">
-          <span class="section-tag">Ofertas</span>
-          <h2 class="section-title">Promociones especiales</h2>
-          <p class="section-sub">Aprovecha nuestras ofertas y ahorra en cada renta</p>
-        </div>
-
-        <div class="promo-carousel animate-on-scroll">
-          <div class="promo-track" :style="{ transform: `translateX(-${activePromo * 100}%)` }">
-            <div class="promo-slide" v-for="promo in promos" :key="promo.title">
-              <div class="promo-card" :style="{ background: promo.gradient }">
-                <div class="promo-icon">
-                  <font-awesome-icon :icon="promo.icon" />
-                </div>
-                <div class="promo-badge">{{ promo.badge }}</div>
-                <h3 class="promo-title">{{ promo.title }}</h3>
-                <p class="promo-desc">{{ promo.desc }}</p>
-                <router-link to="/registro" class="promo-cta">
-                  Aprovechar oferta <font-awesome-icon icon="arrow-right" class="ms-1" />
-                </router-link>
-              </div>
-            </div>
-          </div>
-
-          <div class="promo-dots">
-            <button
-              v-for="(p, i) in promos"
-              :key="i"
-              class="promo-dot"
-              :class="{ active: activePromo === i }"
-              @click="activePromo = i"
-            />
-          </div>
-
-          <button class="promo-arrow promo-arrow--prev" @click="prevPromo">&#8249;</button>
-          <button class="promo-arrow promo-arrow--next" @click="nextPromo">&#8250;</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- ═══════════════ VENTAJAS ═══════════════ -->
-    <section id="ventajas" class="kairo-section section-alt">
-      <div class="container-xl">
-        <div class="row align-items-center gy-5">
-          <div class="col-12 col-lg-5 animate-on-scroll">
-            <span class="section-tag">Ventajas</span>
-            <h2 class="section-title mt-2">¿Por qué elegir<br /><span class="gradient-text">Kairo</span>?</h2>
-            <p class="section-sub mt-3">Diseñado para gamers que quieren lo mejor sin complicaciones</p>
-            <router-link to="/registro" class="btn-hero-primary mt-4 d-inline-flex">
-              Empezar ahora
-              <font-awesome-icon icon="arrow-right" class="ms-2" />
-            </router-link>
-          </div>
-          <div class="col-12 col-lg-7">
-            <div class="row g-3">
-              <div class="col-12 col-sm-6" v-for="v in ventajas" :key="v.title">
-                <div class="ventaja-card animate-on-scroll">
-                  <div class="ventaja-icon">
-                    <font-awesome-icon :icon="v.icon" style="color:#685aff" />
-                  </div>
-                  <div>
-                    <h4 class="ventaja-title">{{ v.title }}</h4>
-                    <p class="ventaja-desc">{{ v.desc }}</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ═══════════════ NOSOTROS ═══════════════ -->
-    <section id="nosotros" class="kairo-section">
-      <div class="container-xl">
-        <div class="section-header animate-on-scroll">
-          <span class="section-tag">La empresa</span>
-          <h2 class="section-title">Conócenos</h2>
-        </div>
-        <div class="row g-4 mt-2 align-items-start">
-          <div class="col-12 col-lg-5 animate-on-scroll">
-            <div class="about-main-card">
-              <div class="about-logo">
-                <font-awesome-icon icon="gamepad" style="font-size:2rem; color:#f0ffc3" />
-              </div>
-              <h3 class="about-name">KAIRO</h3>
-              <p class="about-tagline">Gaming · Renta · Experiencia</p>
-              <p class="about-text">
-                Somos una empresa dedicada a brindar acceso rápido y económico a videojuegos para todas las plataformas, ofreciendo una experiencia sencilla y moderna para nuestros clientes. Creemos que el gaming debe ser accesible para todos.
-              </p>
-              <div class="about-stats">
-                <div class="about-stat">
-                  <p class="about-stat-num" style="color:#685aff">2020</p>
-                  <p class="about-stat-label">Fundación</p>
-                </div>
-                <div class="about-stat">
-                  <p class="about-stat-num" style="color:#9ccfff">1K+</p>
-                  <p class="about-stat-label">Clientes</p>
-                </div>
-                <div class="about-stat">
-                  <p class="about-stat-num" style="color:#f0ffc3">500+</p>
-                  <p class="about-stat-label">Títulos</p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="col-12 col-lg-7">
-            <div class="row g-3">
-              <div class="col-12 animate-on-scroll">
-                <div class="mvv-card mvv-card--mision">
-                  <div class="mvv-header">
-                    <div class="mvv-icon"><font-awesome-icon icon="rocket" /></div>
-                    <h4 class="mvv-title">Misión</h4>
-                  </div>
-                  <p class="mvv-text">Democratizar el acceso a los videojuegos ofreciendo un servicio de renta confiable, accesible y moderno que permita a cualquier persona disfrutar del gaming sin barreras económicas.</p>
-                </div>
-              </div>
-              <div class="col-12 col-sm-6 animate-on-scroll">
-                <div class="mvv-card mvv-card--vision">
-                  <div class="mvv-header">
-                    <div class="mvv-icon"><font-awesome-icon icon="star" /></div>
-                    <h4 class="mvv-title">Visión</h4>
-                  </div>
-                  <p class="mvv-text">Ser la plataforma líder de renta de videojuegos en México, reconocida por su innovación y experiencia de usuario.</p>
-                </div>
-              </div>
-              <div class="col-12 col-sm-6 animate-on-scroll">
-                <div class="mvv-card mvv-card--valores">
-                  <div class="mvv-header">
-                    <div class="mvv-icon"><font-awesome-icon icon="shield" /></div>
-                    <h4 class="mvv-title">Valores</h4>
-                  </div>
-                  <ul class="mvv-list">
-                    <li><font-awesome-icon icon="check" class="me-2" style="color:#6dffaa" />Confianza</li>
-                    <li><font-awesome-icon icon="check" class="me-2" style="color:#6dffaa" />Innovación</li>
-                    <li><font-awesome-icon icon="check" class="me-2" style="color:#6dffaa" />Accesibilidad</li>
-                    <li><font-awesome-icon icon="check" class="me-2" style="color:#6dffaa" />Calidad</li>
-                  </ul>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ═══════════════ UBICACIÓN ═══════════════ -->
-    <section id="ubicacion" class="kairo-section section-alt">
-      <div class="container-xl">
-        <div class="section-header animate-on-scroll">
-          <span class="section-tag">Visítanos</span>
-          <h2 class="section-title">¿Dónde estamos?</h2>
-          <p class="section-sub">Encuéntranos en el corazón de la ciudad</p>
-        </div>
-        <div class="row g-4 mt-2 align-items-stretch">
-          <div class="col-12 col-lg-4 animate-on-scroll">
-            <div class="contact-card h-100">
-              <h3 class="contact-title">Información de contacto</h3>
-              <div class="contact-items">
-                <div class="contact-item">
-                  <div class="contact-icon"><font-awesome-icon icon="location-dot" /></div>
-                  <div>
-                    <p class="contact-label">Dirección</p>
-                    <p class="contact-value">Av. Universidad #123<br />Col. Centro, Oaxaca, México</p>
-                  </div>
-                </div>
-                <div class="contact-item">
-                  <div class="contact-icon"><font-awesome-icon icon="phone" /></div>
-                  <div>
-                    <p class="contact-label">Teléfono</p>
-                    <p class="contact-value">+52 (951) 123 4567</p>
-                  </div>
-                </div>
-                <div class="contact-item">
-                  <div class="contact-icon"><font-awesome-icon icon="envelope" /></div>
-                  <div>
-                    <p class="contact-label">Correo</p>
-                    <p class="contact-value">hola@kairo.mx</p>
-                  </div>
-                </div>
-                <div class="contact-item">
-                  <div class="contact-icon"><font-awesome-icon icon="clock" /></div>
-                  <div>
-                    <p class="contact-label">Horarios</p>
-                    <p class="contact-value">Lun–Vie: 10am – 10pm<br />Sáb–Dom: 9am – 11pm</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="col-12 col-lg-8 animate-on-scroll">
-            <div class="map-wrapper">
-              <iframe
-                src="https://www.openstreetmap.org/export/embed.html?bbox=-96.7453%2C17.0619%2C-96.7153%2C17.0819&layer=mapnik&marker=17.0719%2C-96.7303"
-                width="100%"
-                height="100%"
-                style="border:0; min-height:340px"
-                loading="lazy"
-                title="Ubicación Kairo"
-              />
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ═══════════════ FAQ ═══════════════ -->
-    <section id="faq" class="kairo-section">
-      <div class="container-xl">
-        <div class="section-header animate-on-scroll">
-          <span class="section-tag">FAQ</span>
-          <h2 class="section-title">Preguntas frecuentes</h2>
-          <p class="section-sub">Resolvemos tus dudas rápidamente</p>
-        </div>
-        <div class="faq-list mt-4">
-          <div
-            v-for="(faq, i) in faqs"
-            :key="i"
-            class="faq-item animate-on-scroll"
-            :class="{ 'faq-open': activeFaq === i }"
-          >
-            <button class="faq-question" @click="toggleFaq(i)">
-              <span>{{ faq.q }}</span>
-              <font-awesome-icon :icon="activeFaq === i ? 'chevron-up' : 'chevron-down'" class="faq-chevron" />
-            </button>
-            <div class="faq-answer" :class="{ 'faq-answer--open': activeFaq === i }">
-              <p>{{ faq.a }}</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ═══════════════ FOOTER ═══════════════ -->
-    <footer class="kairo-footer">
-      <div class="container-xl">
-        <div class="row g-5 mb-5">
-          <!-- Brand -->
-          <div class="col-12 col-md-4">
-            <div class="footer-brand">
-              <div class="brand-icon"><font-awesome-icon icon="gamepad" /></div>
-              <span>KAIRO</span>
-            </div>
-            <p class="footer-desc">La mejor plataforma de renta de videojuegos. Accede a cientos de títulos en todas las consolas.</p>
-            <div class="footer-social">
-              <a href="#" class="social-btn" aria-label="Facebook">
-                <font-awesome-icon :icon="['fab', 'facebook']" />
-              </a>
-              <a href="#" class="social-btn" aria-label="Instagram">
-                <font-awesome-icon :icon="['fab', 'instagram']" />
-              </a>
-              <a href="#" class="social-btn" aria-label="TikTok">
-                <font-awesome-icon :icon="['fab', 'tiktok']" />
-              </a>
-            </div>
-          </div>
-
-          <!-- Links rápidos -->
-          <div class="col-6 col-md-2">
-            <h4 class="footer-heading">Navegación</h4>
-            <ul class="footer-links">
-              <li v-for="link in navLinks" :key="link.id">
-                <button class="footer-link" @click="scrollTo(link.id)">{{ link.label }}</button>
+      <section id="consolas" class="band">
+        <div class="wrap section consoles">
+          <div>
+            <h2>Consolas para rentar</h2>
+            <ul class="console-list">
+              <li v-for="c in consoles" :key="c.name">
+                <font-awesome-icon :icon="c.icon" class="console-icon" aria-hidden="true" />
+                {{ c.name }}
               </li>
             </ul>
           </div>
 
-          <!-- Acceso -->
-          <div class="col-6 col-md-2">
-            <h4 class="footer-heading">Acceso</h4>
-            <ul class="footer-links">
-              <li><router-link to="/login-cliente" class="footer-link">Login Cliente</router-link></li>
-              <li><router-link to="/login" class="footer-link">Login Empleado</router-link></li>
-              <li><router-link to="/registro" class="footer-link">Registrarse</router-link></li>
-            </ul>
-          </div>
+          <figure class="ticket-wrap">
+            <div class="ticket">
+              <p class="ticket-brand">NXSUS</p>
+              <p class="ticket-address">Av. Universidad #123, Oaxaca</p>
+              <dl>
+                <div><dt>Consola</dt><dd>PlayStation 5</dd></div>
+                <div><dt>Inicio</dt><dd>16:00</dd></div>
+                <div><dt>Duración</dt><dd>2 h</dd></div>
+                <div><dt>Total</dt><dd>$60</dd></div>
+                <div><dt>Puntos</dt><dd>+20</dd></div>
+              </dl>
+              <p class="ticket-label">Tiempo restante</p>
+              <p class="ticket-time">01:24</p>
+            </div>
+            <figcaption>Ejemplo de una sesión de dos horas</figcaption>
+          </figure>
+        </div>
+      </section>
 
-          <!-- Contacto -->
-          <div class="col-12 col-md-4">
-            <h4 class="footer-heading">Contacto</h4>
-            <div class="footer-contact">
-              <p><font-awesome-icon icon="location-dot" class="me-2" style="color:#685aff" />Av. Universidad #123, Oaxaca, Méx.</p>
-              <p><font-awesome-icon icon="phone" class="me-2" style="color:#685aff" />+52 (951) 123 4567</p>
-              <p><font-awesome-icon icon="envelope" class="me-2" style="color:#685aff" />hola@kairo.mx</p>
-              <p><font-awesome-icon icon="globe" class="me-2" style="color:#685aff" />www.kairo.mx</p>
+      <section id="promociones" class="wrap section">
+        <h2>Promociones</h2>
+        <div class="promos">
+          <article class="promo-main">
+            <p>{{ promos[0].who }}</p>
+            <h3>{{ promos[0].title }}</h3>
+            <p>{{ promos[0].desc }}</p>
+            <router-link to="/registro" class="nx-btn promo-cta">Crear cuenta</router-link>
+          </article>
+          <div class="promo-list">
+            <article v-for="p in promos.slice(1)" :key="p.title">
+              <h3>{{ p.title }}</h3>
+              <p>{{ p.desc }}</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="ventajas" class="wrap section section--ruled">
+        <h2>Por qué rentar aquí</h2>
+        <dl class="reasons">
+          <div v-for="v in ventajas" :key="v.title">
+            <dt>{{ v.title }}</dt>
+            <dd>{{ v.desc }}</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section id="nosotros" class="band">
+        <div class="wrap section about">
+          <h2>Nosotros</h2>
+          <p class="about-lead">Rentamos consolas y videojuegos para que puedas jugar sin tener que comprarlos</p>
+          <div class="about-cols">
+            <div>
+              <h3>Misión</h3>
+              <p>Dar acceso a los videojuegos con un servicio de renta confiable y a un precio que cualquiera pueda pagar.</p>
+            </div>
+            <div>
+              <h3>Visión</h3>
+              <p>Ser el lugar de referencia en México para rentar consolas y videojuegos.</p>
+            </div>
+            <div>
+              <h3>Valores</h3>
+              <p>Confianza, innovación, accesibilidad y calidad.</p>
             </div>
           </div>
         </div>
+      </section>
 
-        <div class="footer-bottom">
-          <p style="color:rgba(255,255,255,0.25); font-size:0.82rem; margin:0">
-            © {{ new Date().getFullYear() }} KAIRO Gaming · Todos los derechos reservados · Oaxaca, México
-          </p>
-          <div class="footer-badges">
-            <span class="footer-badge">Términos</span>
-            <span class="footer-badge">Privacidad</span>
-            <span class="footer-badge">Cookies</span>
-          </div>
+      <section id="ubicacion" class="wrap section location">
+        <div>
+          <h2>Dónde estamos</h2>
+          <dl class="contact">
+            <div><dt>Dirección</dt><dd>Av. Universidad #123<br />Col. Centro, Oaxaca, México</dd></div>
+            <div><dt>Teléfono</dt><dd><a href="tel:+529511234567">951 123 4567</a></dd></div>
+            <div><dt>Correo</dt><dd><a href="mailto:hola@nxsus.com">hola@nxsus.com</a></dd></div>
+            <div><dt>Lunes a viernes</dt><dd>10:00 a 22:00</dd></div>
+            <div><dt>Sábado y domingo</dt><dd>9:00 a 23:00</dd></div>
+          </dl>
         </div>
+        <iframe
+          class="map"
+          src="https://www.openstreetmap.org/export/embed.html?bbox=-96.7453%2C17.0619%2C-96.7153%2C17.0819&layer=mapnik&marker=17.0719%2C-96.7303"
+          loading="lazy"
+          title="Mapa con la ubicación de NXSUS"
+        />
+      </section>
+
+      <section id="faq" class="wrap section section--ruled split">
+        <h2>Preguntas frecuentes</h2>
+        <div class="faq">
+          <details v-for="f in faqs" :key="f.q">
+            <summary>{{ f.q }}</summary>
+            <p>{{ f.a }}</p>
+          </details>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="wrap footer-inner">
+        <div>
+          <p class="nx-wordmark">NXSUS</p>
+          <p class="footer-note">© {{ new Date().getFullYear() }} NXSUS Gaming, Oaxaca</p>
+        </div>
+        <nav class="footer-links" aria-label="Pie de página">
+          <a v-for="link in navLinks" :key="link.id" :href="`#${link.id}`">{{ link.label }}</a>
+        </nav>
+        <nav class="footer-links" aria-label="Cuentas">
+          <router-link to="/login-cliente">Acceso clientes</router-link>
+          <router-link to="/login">Acceso empleados</router-link>
+          <router-link to="/registro">Crear cuenta</router-link>
+        </nav>
       </div>
     </footer>
   </div>
 </template>
 
 <script>
+import GameShelf from '@/components/GameShelf.vue'
+
 export default {
-  name: 'KairoLanding',
+  name: 'LandingView',
+  components: { GameShelf },
 
   data() {
     return {
-      scrolled: false,
       mobileOpen: false,
-      activePromo: 0,
-      promoTimer: null,
-      activeFaq: null,
-      observer: null,
 
       navLinks: [
-        { id: 'servicios',  label: 'Servicios' },
-        { id: 'consolas',   label: 'Consolas' },
-        { id: 'promociones',label: 'Promociones' },
-        { id: 'nosotros',   label: 'Nosotros' },
-        { id: 'ubicacion',  label: 'Ubicación' },
-        { id: 'faq',        label: 'FAQ' },
-      ],
-
-      previewGames: [
-        { name: 'Spider-Man 2', platform: 'PlayStation 5', icon: ['fab','playstation'], bg: 'rgba(0,120,255,0.15)', color: '#4fc3f7', status: 'Disponible', badgeBg: 'rgba(109,255,170,0.15)', badgeColor: '#6dffaa' },
-        { name: 'Halo Infinite', platform: 'Xbox Series X', icon: ['fab','xbox'], bg: 'rgba(16,185,129,0.15)', color: '#6dffaa', status: 'Rentado', badgeBg: 'rgba(255,107,107,0.15)', badgeColor: '#ff6b6b' },
-        { name: 'Zelda TotK',   platform: 'Nintendo Switch', icon: 'gamepad', bg: 'rgba(240,255,195,0.12)', color: '#f0ffc3', status: 'Disponible', badgeBg: 'rgba(109,255,170,0.15)', badgeColor: '#6dffaa' },
-      ],
-
-      stats: [
-        { value: '+30', label: 'Videojuegos' },
-        { value: '6',    label: 'Consolas' },
-        { value: '+1K',  label: 'Clientes' },
-        { value: '4.9★', label: 'Calificación' },
+        { id: 'servicios', label: 'Servicios' },
+        { id: 'consolas', label: 'Consolas' },
+        { id: 'promociones', label: 'Promociones' },
+        { id: 'nosotros', label: 'Nosotros' },
+        { id: 'ubicacion', label: 'Ubicación' },
+        { id: 'faq', label: 'Preguntas' },
       ],
 
       services: [
-        { icon: 'compact-disc',      color: '#685aff', bg: 'rgba(104,90,255,0.12)', border: 'rgba(104,90,255,0.25)', title: 'Renta física y digital',   desc: 'Accede a juegos físicos y digitales en todas las plataformas disponibles.' },
-        { icon: 'magnifying-glass',  color: '#9ccfff', bg: 'rgba(156,207,255,0.1)', border: 'rgba(156,207,255,0.2)', title: 'Catálogo actualizado',      desc: 'Nuevos títulos cada semana para mantenerte al día con los lanzamientos.' },
-        { icon: 'calendar-check',    color: '#f0ffc3', bg: 'rgba(240,255,195,0.1)', border: 'rgba(240,255,195,0.2)', title: 'Reservación anticipada',    desc: 'Aparta tu juego con anticipación y asegura tu sesión de gaming.' },
-        { icon: 'medal',             color: '#fbbf24', bg: 'rgba(251,191,36,0.1)',  border: 'rgba(251,191,36,0.2)',  title: 'Membresías premium',        desc: 'Descuentos exclusivos, acceso anticipado y beneficios especiales.' },
-        { icon: 'headphones',        color: '#6dffaa', bg: 'rgba(109,255,170,0.1)', border: 'rgba(109,255,170,0.2)', title: 'Soporte al cliente',        desc: 'Asistencia rápida y amigable ante cualquier duda o inconveniente.' },
-        { icon: 'history',           color: '#ff6b6b', bg: 'rgba(255,107,107,0.1)', border: 'rgba(255,107,107,0.2)', title: 'Historial de rentas',       desc: 'Revisa todas tus rentas pasadas y gestiona tus reservas fácilmente.' },
+        { title: 'Reservar con anticipación', desc: 'Eliges consola, día, hora y cuánto tiempo vas a jugar.' },
+        { title: 'Jugar en físico o digital', desc: 'Hay juegos en disco y otros ya instalados en la consola.' },
+        { title: 'Juntar puntos', desc: 'Cada hora suma 10 puntos que cambias por descuentos o productos.' },
+        { title: 'Revisar tu historial', desc: 'Tus reservas pasadas y las que vienen están en tu cuenta.' },
+        { title: 'Tener membresía', desc: 'Los miembros pagan menos por renta y apartan antes los juegos nuevos.' },
+        { title: 'Pedir ayuda', desc: 'Si algo falla durante tu sesión, lo resolvemos en el local.' },
       ],
 
       consoles: [
-        { name: 'PlayStation 5',  icon: ['fab','playstation'], color: '#4fc3f7', games: 80  },
-        { name: 'Xbox Series X',  icon: ['fab','xbox'],         color: '#6dffaa', games: 70  },
-        { name: 'Nintendo Switch',icon: 'gamepad',              color: '#f0ffc3', games: 60  },
-        { name: 'PC',             icon: 'desktop',              color: '#9ccfff', games: 120 },
-        { name: 'PlayStation 4',  icon: ['fab','playstation'],  color: '#a78bfa', games: 95  },
-        { name: 'Xbox One',       icon: ['fab','xbox'],         color: '#34d399', games: 55  },
+        { name: 'PlayStation 5', icon: ['fab', 'playstation'] },
+        { name: 'Xbox Series X', icon: ['fab', 'xbox'] },
+        { name: 'Nintendo Switch', icon: 'gamepad' },
+        { name: 'PC', icon: 'desktop' },
+        { name: 'PlayStation 4', icon: ['fab', 'playstation'] },
+        { name: 'Xbox One', icon: ['fab', 'xbox'] },
       ],
 
       promos: [
-        {
-          icon: 'gift',
-          badge: 'Nuevos usuarios',
-          title: 'Primera renta gratis',
-          desc: 'Regístrate hoy y disfruta tu primer videojuego sin costo alguno. ¡Sin condiciones ocultas!',
-          gradient: 'linear-gradient(135deg, #1a0545 0%, #2d1b69 50%, #0d0d1a 100%)',
-        },
-        {
-          icon: 'percent',
-          badge: 'Fines de semana',
-          title: '2×1 en videojuegos',
-          desc: 'Cada sábado y domingo lleva dos videojuegos por el precio de uno. ¡La mejor excusa para maratonear!',
-          gradient: 'linear-gradient(135deg, #0a2a1a 0%, #1a4a30 50%, #0d0d1a 100%)',
-        },
-        {
-          icon: 'medal',
-          badge: 'Miembros premium',
-          title: '20% de descuento',
-          desc: 'Suscríbete a nuestro plan premium y obtén 20% de descuento en todas tus rentas del mes.',
-          gradient: 'linear-gradient(135deg, #1a1200 0%, #3d2d00 50%, #0d0d1a 100%)',
-        },
-        {
-          icon: 'trophy',
-          badge: 'Programa de puntos',
-          title: 'Acumula y canjea',
-          desc: 'Gana puntos en cada renta y canjéalos por videojuegos gratis, descuentos o accesorios.',
-          gradient: 'linear-gradient(135deg, #1a001a 0%, #3d003d 50%, #0d0d1a 100%)',
-        },
+        { who: 'Para cuentas nuevas', title: 'Tu primera renta es gratis', desc: 'Crea tu cuenta y tu primer videojuego va por nuestra cuenta.' },
+        { title: '2×1 en fin de semana', desc: 'Sábado y domingo rentas dos videojuegos y pagas uno.' },
+        { title: '20% menos con membresía', desc: 'El descuento aplica en todas tus rentas del mes.' },
+        { title: '100 puntos valen $10', desc: 'Los juntas en diez horas de juego y los usas en tu siguiente renta.' },
       ],
 
       ventajas: [
-        { icon: 'compact-disc',  title: 'Amplio catálogo',        desc: 'Más de 50 títulos en todos los géneros y plataformas.' },
-        { icon: 'gamepad',       title: 'Multi-consola',          desc: 'Compatible con PS5, Xbox, Switch, PC, PS4 y Xbox One.' },
-        { icon: 'bolt',          title: 'Reservas express',       desc: 'Proceso de renta en menos de 2 minutos desde tu celular.' },
-        { icon: 'tag',           title: 'Precios accesibles',     desc: 'Desde $30 MXN por hora. Las mejores tarifas del mercado.' },
-        { icon: 'star',          title: 'Nuevos lanzamientos',    desc: 'Actualizamos el catálogo cada semana con los últimos títulos.' },
-        { icon: 'shield',        title: 'Garantía de calidad',    desc: 'Todos los discos y cuentas verificados antes de la entrega.' },
+        { title: 'Seis plataformas', desc: 'PS5, PS4, Xbox Series X, Xbox One, Switch y PC en el mismo lugar.' },
+        { title: 'Pagas por hora', desc: 'Desde $30 MXN, sin comprar la consola ni el juego.' },
+        { title: 'Reservas desde el celular', desc: 'No tienes que llamar ni hacer fila para apartar.' },
+        { title: 'Discos y cuentas revisados', desc: 'Los probamos antes de entregártelos.' },
       ],
 
       faqs: [
-        { q: '¿Cuánto dura una renta?',           a: 'Las rentas pueden ser por hora, día o semana según el plan que elijas. La renta mínima es de 1 hora y puedes extender en cualquier momento desde la app.' },
-        { q: '¿Puedo apartar un juego?',           a: '¡Claro! Puedes reservar un juego con hasta 7 días de anticipación desde tu cuenta de cliente. Si el juego está disponible, queda asegurado para ti.' },
-        { q: '¿Qué pasa si entrego tarde?',        a: 'Se cobran $10 MXN por cada hora adicional. Te notificamos con 30 minutos de anticipación para que puedas extender o devolver a tiempo.' },
-        { q: '¿Cómo funcionan las membresías?',    a: 'Tenemos planes mensual y anual. Los miembros obtienen descuentos del 20%, acceso anticipado a nuevos títulos y soporte prioritario.' },
-        { q: '¿Puedo rentar en varias consolas?',  a: 'Sí, manejamos títulos para PS5, Xbox Series X/S, Nintendo Switch, PC, PS4 y Xbox One. Solo selecciona tu plataforma al rentar.' },
-        { q: '¿Cómo acumulo puntos?',              a: 'Ganas 10 puntos por cada hora de renta. 100 puntos = $10 MXN de descuento en tu próxima renta. Los puntos no expiran.' },
+        { q: '¿Cuánto dura una renta?', a: 'De 1 a 4 horas por reserva. Eliges la duración al apartar.' },
+        { q: '¿Puedo apartar un juego?', a: 'Sí, hasta con 7 días de anticipación desde tu cuenta de cliente. Si está disponible, queda apartado para ti.' },
+        { q: '¿Qué pasa si entrego tarde?', a: 'Se cobran $10 MXN por cada hora adicional. Te avisamos 30 minutos antes para que extiendas o devuelvas a tiempo.' },
+        { q: '¿Cómo funcionan las membresías?', a: 'Hay plan mensual y anual. Incluyen 20% de descuento y acceso anticipado a juegos nuevos.' },
+        { q: '¿Puedo rentar en varias consolas?', a: 'Sí. Eliges la plataforma al momento de reservar: PS5, PS4, Xbox Series X, Xbox One, Nintendo Switch o PC.' },
+        { q: '¿Cómo acumulo puntos?', a: 'Ganas 10 puntos por cada hora de renta. 100 puntos equivalen a $10 MXN de descuento y no expiran.' },
       ],
     }
   },
 
-  mounted() {
-    window.addEventListener('scroll', this.handleScroll, { passive: true })
-    this.promoTimer = setInterval(this.nextPromo, 5000)
-    this.$nextTick(() => this.setupObserver())
-  },
-
-  beforeUnmount() {
-    window.removeEventListener('scroll', this.handleScroll)
-    clearInterval(this.promoTimer)
-    if (this.observer) this.observer.disconnect()
-  },
-
-  methods: {
-    handleScroll() {
-      this.scrolled = window.scrollY > 60
-    },
-    scrollTo(id) {
-      const el = document.getElementById(id)
-      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
-      this.mobileOpen = false
-    },
-    nextPromo() {
-      this.activePromo = (this.activePromo + 1) % this.promos.length
-    },
-    prevPromo() {
-      this.activePromo = (this.activePromo - 1 + this.promos.length) % this.promos.length
-    },
-    toggleFaq(i) {
-      this.activeFaq = this.activeFaq === i ? null : i
-    },
-    setupObserver() {
-      this.observer = new IntersectionObserver((entries) => {
-        entries.forEach(e => {
-          if (e.isIntersecting) {
-            e.target.classList.add('visible')
-            this.observer.unobserve(e.target)
-          }
-        })
-      }, { threshold: 0.12 })
-      document.querySelectorAll('.animate-on-scroll').forEach(el => this.observer.observe(el))
+  computed: {
+    horarioHoy() {
+      const dia = new Date().getDay()
+      return dia === 0 || dia === 6 ? '9:00 a 23:00' : '10:00 a 22:00'
     },
   },
 }
 </script>
 
 <style scoped>
-/* ─── BASE ─── */
-.kairo-root {
-  min-height: 100vh;
-  background-color: #0d0d1a;
-  color: #fff;
-  font-family: 'Inter', -apple-system, sans-serif;
-  position: relative;
-}
-.bg-grid {
-  position: fixed;
-  inset: 0;
-  background-image:
-    linear-gradient(rgba(104,90,255,0.055) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(104,90,255,0.055) 1px, transparent 1px);
-  background-size: 48px 48px;
-  pointer-events: none;
-  z-index: 0;
-}
+.landing h1, .landing h2, .landing h3, .landing p, .landing dl, .landing dd, .landing ul, .landing figure { margin: 0; }
+.landing ul { padding-left: 0; list-style: none; }
+.landing dt { font-weight: 500; }
 
-/* ─── ANIMATIONS ─── */
-.animate-on-scroll {
-  opacity: 0;
-  transform: translateY(28px);
-  transition: opacity 0.6s ease, transform 0.6s ease;
-}
-.animate-on-scroll.visible {
-  opacity: 1;
-  transform: translateY(0);
-}
+.wrap { width: 100%; max-width: 1280px; margin-inline: auto; padding-inline: 32px; }
+.section { padding-block: 96px; }
+.section--ruled { position: relative; }
+.section--ruled::before { content: ''; position: absolute; top: 0; left: 32px; right: 32px; height: 1px; background: var(--nx-line); }
+.band { background: var(--nx-deep); }
+.landing section { scroll-margin-top: 64px; }
+.landing h2 { font-size: clamp(2rem, 4vw, 2.75rem); font-weight: 600; font-stretch: 78%; line-height: 1.08; text-wrap: balance; }
+.split { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 32px 64px; }
 
-/* ─── GRADIENT TEXT ─── */
-.gradient-text {
-  background: linear-gradient(135deg, #685aff 0%, #9ccfff 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
+/* Navegación */
+.nav { position: sticky; top: 0; z-index: 10; background: var(--nx-bg); border-bottom: 1px solid var(--nx-line); }
+.nav-inner { display: flex; align-items: center; gap: 32px; height: 64px; }
+.nav-links { display: flex; gap: 24px; margin-right: auto; }
+.nav a:not(.nx-btn, .nx-wordmark) { padding-block: 8px; color: var(--nx-text-2); text-decoration: none; font-size: 0.9375rem; }
+.nav a:not(.nx-btn, .nx-wordmark):hover { color: var(--nx-text); }
+.nav-actions { display: flex; align-items: center; gap: 24px; }
+.nav-toggle { display: none; min-height: 44px; margin-left: auto; padding: 0 12px; border: 0; background: none; color: var(--nx-text); font: 500 1rem var(--nx-font); }
+.mobile-menu { display: none; }
 
-/* ─── NAV ─── */
-.kairo-nav {
-  position: fixed;
-  top: 0; left: 0; right: 0;
-  z-index: 200;
-  transition: background 0.3s, border-color 0.3s;
-}
-.nav-scrolled {
-  background: rgba(13,13,26,0.92);
-  backdrop-filter: blur(16px);
-  border-bottom: 1px solid rgba(104,90,255,0.15);
-}
-.nav-inner {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 0 1.5rem;
-  height: 68px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1.5rem;
-}
-.nav-brand {
-  display: flex; align-items: center; gap: 0.6rem;
-  font-weight: 900; font-size: 1.25rem; letter-spacing: 0.14em;
-  color: #fff; cursor: pointer; text-decoration: none;
-}
-.brand-icon {
-  width: 36px; height: 36px;
-  background: linear-gradient(135deg, #685aff, #9ccfff);
-  border-radius: 0.5rem;
-  display: flex; align-items: center; justify-content: center;
-  color: #fff; font-size: 1rem;
-  box-shadow: 0 0 16px rgba(104,90,255,0.4);
-}
-.nav-links { list-style: none; margin: 0; padding: 0; display: flex; gap: 0.25rem; }
-.nav-link-btn {
-  background: none; border: none;
-  color: rgba(255,255,255,0.55); font-size: 0.875rem; font-weight: 500;
-  padding: 0.4rem 0.8rem; border-radius: 0.5rem; cursor: pointer;
-  transition: color 0.2s, background 0.2s;
-}
-.nav-link-btn:hover { color: #fff; background: rgba(255,255,255,0.06); }
-.nav-actions { display: flex; align-items: center; gap: 0.75rem; }
-.btn-ghost {
-  color: rgba(255,255,255,0.6); font-size: 0.875rem; font-weight: 500;
-  padding: 0.45rem 1rem; border-radius: 0.5rem; text-decoration: none;
-  transition: color 0.2s, background 0.2s;
-}
-.btn-ghost:hover { color: #fff; background: rgba(255,255,255,0.07); }
-.btn-primary-sm {
-  background: #685aff; color: #fff; font-size: 0.875rem; font-weight: 600;
-  padding: 0.45rem 1.1rem; border-radius: 0.5rem; text-decoration: none;
-  transition: opacity 0.2s, box-shadow 0.2s;
-}
-.btn-primary-sm:hover { opacity: 0.88; box-shadow: 0 4px 16px rgba(104,90,255,0.4); color: #fff; }
-.hamburger {
-  background: none; border: none;
-  color: rgba(255,255,255,0.6); font-size: 1.2rem; cursor: pointer;
-  padding: 0.4rem; transition: color 0.2s;
-}
-.hamburger:hover { color: #fff; }
-/* Mobile menu */
-.mobile-menu {
-  background: rgba(13,13,26,0.97);
-  border-bottom: 1px solid rgba(104,90,255,0.15);
-  padding: 1rem 1.5rem;
-  display: flex; flex-direction: column; gap: 0.25rem;
-}
-.mobile-link {
-  background: none; border: none; text-align: left;
-  color: rgba(255,255,255,0.65); font-size: 0.95rem; font-weight: 500;
-  padding: 0.65rem 0.75rem; border-radius: 0.5rem; cursor: pointer;
-  transition: color 0.2s, background 0.2s; width: 100%;
-}
-.mobile-link:hover { color: #fff; background: rgba(255,255,255,0.06); }
-.mobile-actions { display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid rgba(255,255,255,0.07); }
-.slide-nav-enter-active, .slide-nav-leave-active { transition: all 0.22s ease; }
-.slide-nav-enter-from, .slide-nav-leave-to { opacity: 0; transform: translateY(-8px); }
+/* Hero */
+.hero { padding-top: 64px; }
+.hero-text { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); align-items: end; gap: 32px 64px; margin-bottom: 48px; }
+.hero h1 { max-width: 13ch; font-size: clamp(2.75rem, 7vw, 5.5rem); font-weight: 600; font-stretch: 72%; line-height: 0.98; letter-spacing: -0.01em; text-wrap: balance; }
+.hero-side p { margin-bottom: 24px; font-size: 1.125rem; color: var(--nx-text-2); }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.shelf-labels { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 32px; padding-top: 20px; color: var(--nx-text-2); }
+.shelf-labels b { font-weight: 500; color: var(--nx-text); font-variant-numeric: tabular-nums; }
 
-/* ─── HERO ─── */
-.hero-section {
-  position: relative;
-  padding: 140px 0 0;
-  overflow: hidden;
-  z-index: 1;
-}
-.hero-glow {
-  position: absolute;
-  border-radius: 50%;
-  pointer-events: none;
-}
-.hero-glow--1 {
-  top: -80px; left: 10%;
-  width: 600px; height: 600px;
-  background: radial-gradient(ellipse, rgba(104,90,255,0.14) 0%, transparent 70%);
-}
-.hero-glow--2 {
-  top: 40%; right: 5%;
-  width: 400px; height: 400px;
-  background: radial-gradient(ellipse, rgba(156,207,255,0.09) 0%, transparent 70%);
-}
-.hero-content { padding: 0 1.5rem; }
-.hero-badge {
-  display: inline-flex; align-items: center;
-  padding: 0.4rem 1rem; border-radius: 2rem; margin-bottom: 1.5rem;
-  background: rgba(240,255,195,0.08);
-  border: 1px solid rgba(240,255,195,0.2);
-  font-size: 0.82rem; font-weight: 600; color: #f0ffc3;
-  letter-spacing: 0.02em;
-}
-.hero-title {
-  font-size: clamp(2.4rem, 6vw, 4.2rem);
-  font-weight: 900; line-height: 1.08;
-  color: #fff; margin-bottom: 1.25rem;
-}
-.hero-sub {
-  font-size: 1.05rem; color: rgba(255,255,255,0.5);
-  line-height: 1.7; max-width: 480px; margin-bottom: 2rem;
-}
-.hero-btns { display: flex; flex-wrap: wrap; gap: 0.85rem; margin-bottom: 1rem; }
-.btn-hero-primary {
-  display: inline-flex; align-items: center;
-  padding: 0.75rem 1.75rem;
-  background: linear-gradient(135deg, #685aff, #9ccfff);
-  color: #0d0d1a; font-weight: 700; font-size: 0.95rem;
-  border-radius: 0.6rem; text-decoration: none;
-  transition: opacity 0.2s, box-shadow 0.2s;
-  border: none; cursor: pointer;
-}
-.btn-hero-primary:hover { opacity: 0.88; box-shadow: 0 6px 24px rgba(104,90,255,0.4); color: #0d0d1a; }
-.btn-hero-ghost {
-  display: inline-flex; align-items: center;
-  padding: 0.75rem 1.75rem;
-  background: rgba(255,255,255,0.05);
-  border: 1px solid rgba(255,255,255,0.12);
-  color: rgba(255,255,255,0.8); font-weight: 600; font-size: 0.95rem;
-  border-radius: 0.6rem; text-decoration: none;
-  transition: background 0.2s, border-color 0.2s, color 0.2s;
-}
-.btn-hero-ghost:hover { background: rgba(255,255,255,0.09); border-color: rgba(255,255,255,0.25); color: #fff; }
-.hero-employee-link { font-size: 0.85rem; color: rgba(255,255,255,0.35); margin-top: 0.5rem; }
+/* Servicios */
+.rows > div { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 4px 32px; padding-block: 20px; border-top: 1px solid var(--nx-line); }
+.rows > div:first-child { border-top: 0; padding-top: 8px; }
+.rows dt { font-size: 1.125rem; }
+.rows dd, .reasons dd { color: var(--nx-text-2); }
 
-/* Hero Visual */
-.hero-visual { position: relative; padding: 1.5rem 0; }
-.visual-card--main {
-  background: rgba(255,255,255,0.03);
-  border: 1px solid rgba(104,90,255,0.22);
-  border-radius: 1.2rem;
-  overflow: hidden;
-  box-shadow: 0 20px 60px rgba(104,90,255,0.15);
-}
-.vc-header {
-  display: flex; align-items: center; gap: 0.75rem;
-  padding: 0.85rem 1.25rem;
-  background: rgba(255,255,255,0.03);
-  border-bottom: 1px solid rgba(255,255,255,0.06);
-}
-.vc-dots { display: flex; gap: 0.35rem; }
-.vc-dots span {
-  width: 10px; height: 10px; border-radius: 50%;
-  background: rgba(255,255,255,0.15);
-}
-.vc-dots span:first-child { background: #ff6b6b; }
-.vc-dots span:nth-child(2) { background: #f0ffc3; }
-.vc-dots span:last-child { background: #6dffaa; }
-.vc-title { font-size: 0.8rem; font-weight: 600; color: rgba(255,255,255,0.5); margin-left: 0.25rem; }
-.vc-body { padding: 1rem; display: flex; flex-direction: column; gap: 0.65rem; }
-.vc-game {
-  display: flex; align-items: center; gap: 0.85rem;
-  padding: 0.75rem 0.85rem; border-radius: 0.65rem;
-  background: rgba(255,255,255,0.025);
-  border: 1px solid rgba(255,255,255,0.06);
-  transition: background 0.2s;
-}
-.vc-game:hover { background: rgba(104,90,255,0.07); }
-.vc-game-icon {
-  width: 38px; height: 38px; border-radius: 0.5rem;
-  display: flex; align-items: center; justify-content: center;
-  font-size: 1rem; flex-shrink: 0;
-}
-.vc-game-info { flex: 1; min-width: 0; }
-.vc-game-name { font-size: 0.8rem; font-weight: 700; color: #fff; margin: 0 0 0.1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.vc-game-plat { font-size: 0.7rem; color: rgba(255,255,255,0.35); margin: 0; }
-.vc-game-badge { padding: 0.15rem 0.55rem; border-radius: 2rem; font-size: 0.68rem; font-weight: 700; white-space: nowrap; flex-shrink: 0; }
-.visual-pill {
-  position: absolute;
-  display: flex; align-items: center;
-  padding: 0.5rem 0.85rem;
-  background: rgba(13,13,26,0.9);
-  border: 1px solid rgba(104,90,255,0.3);
-  border-radius: 2rem;
-  font-size: 0.78rem; font-weight: 600; color: rgba(255,255,255,0.8);
-  backdrop-filter: blur(8px);
-  animation: float 3s ease-in-out infinite;
-}
-.visual-pill--top { top: 0; right: -10px; animation-delay: 0s; }
-.visual-pill--bottom { bottom: 10px; left: -10px; animation-delay: 1.5s; }
-@keyframes float {
-  0%, 100% { transform: translateY(0); }
-  50%       { transform: translateY(-8px); }
-}
+/* Consolas */
+.consoles { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); align-items: center; gap: 48px 96px; }
+.console-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; margin-top: 32px !important; }
+.console-list li { display: flex; align-items: center; gap: 16px; min-height: 72px; border-top: 1px solid var(--nx-line); font-size: 1.25rem; font-weight: 500; }
+.console-icon { width: 24px; height: 24px; color: var(--nx-text-2); }
 
-/* Stats bar */
-.stats-bar {
-  margin-top: 5rem;
-  padding: 2rem 1.5rem;
-  border-top: 1px solid rgba(255,255,255,0.06);
-  background: rgba(255,255,255,0.015);
+.ticket-wrap { justify-self: center; width: 100%; max-width: 304px; }
+.ticket {
+  padding: 32px 24px 40px;
+  background: var(--nx-paper);
+  color: var(--nx-paper-ink);
+  transform: rotate(-2deg);
+  /* Borde dentado de papel cortado */
+  --teeth: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 12px 100%;
+  mask: var(--teeth);
 }
-.stats-row {
-  display: flex; flex-wrap: wrap; justify-content: space-around;
-  gap: 1.5rem;
-}
-.stat-item { text-align: center; }
-.stat-num { font-size: 2.2rem; font-weight: 900; color: #fff; margin: 0; line-height: 1; }
-.stat-label { font-size: 0.82rem; color: rgba(255,255,255,0.4); margin: 0.3rem 0 0; }
+.ticket-brand { font-size: 1.5rem; font-weight: 600; font-stretch: 115%; line-height: 1; text-align: center; }
+.ticket-address { padding: 8px 0 16px; font-size: 0.8125rem; color: var(--nx-paper-ink-2); text-align: center; }
+.ticket dl { padding-block: 12px; border-block: 1px dashed #8b8b8f; }
+.ticket dl > div { display: flex; justify-content: space-between; padding-block: 4px; font-variant-numeric: tabular-nums; }
+.ticket dl dt { font-weight: 400; color: var(--nx-paper-ink-2); }
+.ticket dl dd { font-weight: 500; }
+.ticket-label { padding-top: 16px; color: var(--nx-paper-ink-2); text-align: center; }
+.ticket-time { font-size: 5rem; font-weight: 600; font-stretch: 72%; line-height: 1; text-align: center; font-variant-numeric: tabular-nums; }
+.ticket-wrap figcaption { margin-top: 24px; font-size: 0.875rem; color: var(--nx-muted); text-align: center; }
 
-/* ─── SECTIONS ─── */
-.kairo-section { padding: 6rem 1.5rem; position: relative; z-index: 1; }
-.section-alt { background: rgba(255,255,255,0.015); }
-.section-header { text-align: center; max-width: 620px; margin: 0 auto; }
-.section-tag {
-  display: inline-block;
-  padding: 0.3rem 0.9rem; border-radius: 2rem;
-  background: rgba(104,90,255,0.15);
-  border: 1px solid rgba(104,90,255,0.3);
-  font-size: 0.75rem; font-weight: 700; color: #9ccfff;
-  text-transform: uppercase; letter-spacing: 0.08em;
-  margin-bottom: 0.85rem;
-}
-.section-title {
-  font-size: clamp(1.7rem, 4vw, 2.5rem);
-  font-weight: 900; color: #fff;
-  margin: 0 0 0.75rem; line-height: 1.15;
-}
-.section-sub { font-size: 0.95rem; color: rgba(255,255,255,0.45); margin: 0; line-height: 1.7; }
+/* Promociones */
+.promos { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 24px 64px; margin-top: 40px; }
+.promo-main { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 32px; border-radius: 12px; background: var(--nx-accent); color: #fff; }
+.promo-main h3 { max-width: 10ch; margin-top: auto; padding-top: 48px; font-size: clamp(2.5rem, 5vw, 4rem); font-weight: 600; font-stretch: 72%; line-height: 1; }
+.promo-cta { margin-top: 12px; background: var(--nx-paper); color: var(--nx-paper-ink); }
+.promo-cta:hover { background: #fff; }
+.promo-list article { padding-block: 28px; border-top: 1px solid var(--nx-line); }
+.promo-list article:first-child { border-top: 0; padding-top: 8px; }
+.promo-list h3 { margin-bottom: 8px; font-size: 1.75rem; font-weight: 600; font-stretch: 78%; line-height: 1.1; }
+.promo-list p { color: var(--nx-text-2); }
 
-/* ─── SERVICES ─── */
-.svc-card {
-  background: rgba(255,255,255,0.025);
-  border: 1px solid rgba(255,255,255,0.07);
-  border-radius: 1rem; padding: 1.75rem 1.5rem;
-  height: 100%;
-  transition: transform 0.22s, border-color 0.22s, box-shadow 0.22s;
-}
-.svc-card:hover {
-  transform: translateY(-5px);
-  border-color: rgba(104,90,255,0.3);
-  box-shadow: 0 12px 35px rgba(104,90,255,0.12);
-}
-.svc-icon {
-  width: 52px; height: 52px; border-radius: 0.75rem;
-  display: flex; align-items: center; justify-content: center;
-  font-size: 1.3rem; margin-bottom: 1.1rem;
-}
-.svc-title { font-size: 0.95rem; font-weight: 700; color: #fff; margin: 0 0 0.5rem; }
-.svc-desc  { font-size: 0.85rem; color: rgba(255,255,255,0.45); margin: 0; line-height: 1.65; }
+/* Ventajas */
+.reasons { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; margin-top: 40px !important; }
+.reasons dt { margin-bottom: 8px; font-size: 1.125rem; }
 
-/* ─── CONSOLES ─── */
-.console-card {
-  background: rgba(255,255,255,0.025);
-  border: 1px solid rgba(255,255,255,0.07);
-  border-radius: 1rem; padding: 1.75rem 1rem;
-  text-align: center; cursor: default;
-  transition: transform 0.22s, border-color 0.22s, box-shadow 0.22s;
-}
-.console-card:hover {
-  transform: translateY(-5px);
-  border-color: var(--accent, #685aff);
-  box-shadow: 0 10px 30px rgba(104,90,255,0.15);
-}
-.console-icon { font-size: 2rem; margin-bottom: 0.85rem; }
-.console-name  { font-size: 0.82rem; font-weight: 700; color: #fff; margin: 0 0 0.2rem; }
-.console-count { font-size: 0.72rem; color: rgba(255,255,255,0.35); margin: 0; }
+/* Nosotros */
+.about-lead { max-width: 24ch; margin-top: 24px !important; font-size: clamp(1.5rem, 3vw, 2.25rem); line-height: 1.2; }
+.about-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; margin-top: 48px; }
+.about-cols h3 { margin-bottom: 8px; font-size: 1.125rem; font-weight: 500; }
+.about-cols p { max-width: 36ch; color: var(--nx-text-2); }
 
-/* ─── PROMOS CAROUSEL ─── */
-.promo-carousel {
-  position: relative; overflow: hidden;
-  border-radius: 1.25rem;
-  border: 1px solid rgba(255,255,255,0.07);
-  margin-top: 2rem;
-}
-.promo-track {
-  display: flex;
-  transition: transform 0.5s cubic-bezier(.4,0,.2,1);
-}
-.promo-slide { flex: 0 0 100%; }
-.promo-card {
-  padding: 3.5rem 3rem;
-  min-height: 280px;
-  display: flex; flex-direction: column; align-items: flex-start;
-  position: relative; overflow: hidden;
-}
-.promo-card::before {
-  content: '';
-  position: absolute; inset: 0;
-  background: rgba(13,13,26,0.4);
-  pointer-events: none;
-}
-.promo-icon {
-  font-size: 2.5rem; color: rgba(255,255,255,0.15);
-  position: absolute; top: 2rem; right: 2.5rem;
-  z-index: 1;
-}
-.promo-badge {
-  position: relative; z-index: 1;
-  display: inline-block; margin-bottom: 1rem;
-  padding: 0.3rem 0.85rem; border-radius: 2rem;
-  background: rgba(255,255,255,0.12);
-  font-size: 0.75rem; font-weight: 700;
-  color: rgba(255,255,255,0.8); letter-spacing: 0.05em;
-}
-.promo-title {
-  position: relative; z-index: 1;
-  font-size: clamp(1.4rem, 3vw, 2rem); font-weight: 900; color: #fff;
-  margin: 0 0 0.75rem;
-}
-.promo-desc {
-  position: relative; z-index: 1;
-  font-size: 0.9rem; color: rgba(255,255,255,0.6);
-  margin: 0 0 1.5rem; max-width: 480px; line-height: 1.7;
-}
-.promo-cta {
-  position: relative; z-index: 1;
-  display: inline-flex; align-items: center;
-  padding: 0.6rem 1.4rem;
-  background: rgba(255,255,255,0.12);
-  border: 1px solid rgba(255,255,255,0.2);
-  border-radius: 0.5rem; color: #fff; font-weight: 600; font-size: 0.875rem;
-  text-decoration: none; transition: background 0.2s;
-}
-.promo-cta:hover { background: rgba(255,255,255,0.2); color: #fff; }
-.promo-dots {
-  position: absolute; bottom: 1.25rem; left: 50%;
-  transform: translateX(-50%);
-  display: flex; gap: 0.4rem; z-index: 10;
-}
-.promo-dot {
-  width: 8px; height: 8px; border-radius: 50%;
-  background: rgba(255,255,255,0.25); border: none; cursor: pointer;
-  transition: background 0.2s, transform 0.2s;
-}
-.promo-dot.active { background: #fff; transform: scale(1.3); }
-.promo-arrow {
-  position: absolute; top: 50%; transform: translateY(-50%);
-  width: 40px; height: 40px; border-radius: 50%;
-  background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.15);
-  color: #fff; font-size: 1.4rem; cursor: pointer; z-index: 10;
-  display: flex; align-items: center; justify-content: center;
-  transition: background 0.2s;
-}
-.promo-arrow:hover { background: rgba(255,255,255,0.2); }
-.promo-arrow--prev { left: 1rem; }
-.promo-arrow--next { right: 1rem; }
+/* Ubicación */
+.location { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 48px 64px; }
+.contact { margin-top: 32px !important; }
+.contact > div { display: grid; grid-template-columns: 152px minmax(0, 1fr); gap: 16px; padding-block: 12px; border-top: 1px solid var(--nx-line); }
+.contact dt { font-weight: 400; color: var(--nx-text-2); }
+.contact dd { font-variant-numeric: tabular-nums; }
+.contact a { color: inherit; }
+.map { width: 100%; height: 100%; min-height: 400px; border: 0; border-radius: 12px; background: var(--nx-raised); color-scheme: light; }
 
-/* ─── VENTAJAS ─── */
-.ventaja-card {
-  display: flex; align-items: flex-start; gap: 1rem;
-  padding: 1.25rem;
-  background: rgba(255,255,255,0.025);
-  border: 1px solid rgba(255,255,255,0.07);
-  border-radius: 0.85rem;
-  transition: transform 0.2s, border-color 0.2s;
-}
-.ventaja-card:hover { transform: translateY(-3px); border-color: rgba(104,90,255,0.25); }
-.ventaja-icon {
-  width: 40px; height: 40px; flex-shrink: 0;
-  background: rgba(104,90,255,0.12);
-  border: 1px solid rgba(104,90,255,0.22);
-  border-radius: 0.6rem;
-  display: flex; align-items: center; justify-content: center;
-  font-size: 1rem;
-}
-.ventaja-title { font-size: 0.9rem; font-weight: 700; color: #fff; margin: 0 0 0.25rem; }
-.ventaja-desc  { font-size: 0.8rem; color: rgba(255,255,255,0.4); margin: 0; line-height: 1.55; }
+/* Preguntas */
+.faq details { border-top: 1px solid var(--nx-line); }
+.faq details:first-child { border-top: 0; }
+.faq summary { padding-block: 20px; font-size: 1.125rem; font-weight: 500; cursor: pointer; }
+.faq summary::marker { color: var(--nx-muted); }
+.faq summary:hover, .faq summary:focus-visible { text-decoration: underline; text-underline-offset: 4px; }
+.faq details p { max-width: 64ch; padding-bottom: 24px; color: var(--nx-text-2); }
 
-/* ─── ABOUT ─── */
-.about-main-card {
-  background: rgba(104,90,255,0.06);
-  border: 1px solid rgba(104,90,255,0.2);
-  border-radius: 1.25rem; padding: 2.25rem;
-  text-align: center; height: 100%;
-}
-.about-logo {
-  width: 72px; height: 72px; margin: 0 auto 1rem;
-  background: linear-gradient(135deg, #685aff, #9ccfff);
-  border-radius: 50%;
-  display: flex; align-items: center; justify-content: center;
-  box-shadow: 0 0 30px rgba(104,90,255,0.4);
-}
-.about-name { font-size: 1.6rem; font-weight: 900; color: #fff; margin: 0 0 0.2rem; letter-spacing: 0.15em; }
-.about-tagline { font-size: 0.78rem; color: rgba(255,255,255,0.35); margin: 0 0 1.25rem; letter-spacing: 0.08em; }
-.about-text { font-size: 0.875rem; color: rgba(255,255,255,0.5); line-height: 1.75; margin: 0 0 1.75rem; }
-.about-stats { display: flex; justify-content: space-around; padding-top: 1.25rem; border-top: 1px solid rgba(255,255,255,0.07); }
-.about-stat-num { font-size: 1.5rem; font-weight: 900; margin: 0 0 0.2rem; }
-.about-stat-label { font-size: 0.72rem; color: rgba(255,255,255,0.35); margin: 0; }
+/* Pie */
+.footer { background: var(--nx-deep); border-top: 1px solid var(--nx-line); }
+.footer-inner { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 3fr) minmax(0, 3fr); gap: 32px; padding-block: 48px; }
+.footer-note { margin-top: 12px !important; font-size: 0.875rem; color: var(--nx-muted); }
+.footer-links { display: flex; flex-direction: column; align-items: flex-start; }
+.footer-links a { padding-block: 6px; color: var(--nx-text-2); text-decoration: none; font-size: 0.9375rem; }
+.footer-links a:hover { color: var(--nx-text); text-decoration: underline; }
 
-.mvv-card {
-  background: rgba(255,255,255,0.025);
-  border: 1px solid rgba(255,255,255,0.07);
-  border-radius: 1rem; padding: 1.5rem; height: 100%;
+@media (max-width: 991px) {
+  .nav-links, .nav-actions { display: none; }
+  .nav-toggle { display: block; }
+  .mobile-menu { display: flex; flex-direction: column; padding-block: 8px 16px; }
+  .nav .mobile-menu a { padding-block: 12px; font-size: 1.0625rem; }
+  .hero-text, .split, .consoles, .promos, .location { grid-template-columns: minmax(0, 1fr); }
+  .reasons { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-.mvv-card--mision { border-color: rgba(104,90,255,0.2); }
-.mvv-card--vision  { border-color: rgba(156,207,255,0.2); }
-.mvv-card--valores { border-color: rgba(109,255,170,0.2); }
-.mvv-header { display: flex; align-items: center; gap: 0.85rem; margin-bottom: 0.85rem; }
-.mvv-icon {
-  width: 38px; height: 38px;
-  background: rgba(104,90,255,0.15);
-  border-radius: 0.5rem;
-  display: flex; align-items: center; justify-content: center;
-  color: #685aff; flex-shrink: 0;
+@media (max-width: 575px) {
+  .wrap { padding-inline: 20px; }
+  .section { padding-block: 64px; }
+  .section--ruled::before { left: 20px; right: 20px; }
+  .hero { padding-top: 40px; }
+  .hero-text { margin-bottom: 32px; }
+  .shelf-labels { flex-direction: column; }
+  .rows > div, .reasons, .about-cols, .footer-inner { grid-template-columns: minmax(0, 1fr); }
+  .console-list li { min-height: 64px; font-size: 1.0625rem; gap: 12px; }
+  .console-list { column-gap: 16px; }
+  .promo-main { padding: 24px; }
+  .map { min-height: 320px; }
 }
-.mvv-title { font-size: 0.95rem; font-weight: 800; color: #fff; margin: 0; }
-.mvv-text { font-size: 0.83rem; color: rgba(255,255,255,0.45); margin: 0; line-height: 1.7; }
-.mvv-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.35rem; }
-.mvv-list li { font-size: 0.83rem; color: rgba(255,255,255,0.55); }
-
-/* ─── LOCATION ─── */
-.contact-card {
-  background: rgba(255,255,255,0.025);
-  border: 1px solid rgba(104,90,255,0.2);
-  border-radius: 1.25rem; padding: 2rem;
-}
-.contact-title { font-size: 1.05rem; font-weight: 800; color: #fff; margin: 0 0 1.5rem; }
-.contact-items { display: flex; flex-direction: column; gap: 1.25rem; }
-.contact-item { display: flex; align-items: flex-start; gap: 1rem; }
-.contact-icon {
-  width: 38px; height: 38px; flex-shrink: 0;
-  background: rgba(104,90,255,0.12);
-  border: 1px solid rgba(104,90,255,0.2);
-  border-radius: 0.6rem;
-  display: flex; align-items: center; justify-content: center;
-  color: #685aff; font-size: 0.9rem;
-}
-.contact-label { font-size: 0.72rem; color: rgba(255,255,255,0.35); margin: 0 0 0.2rem; text-transform: uppercase; letter-spacing: 0.06em; }
-.contact-value { font-size: 0.875rem; color: rgba(255,255,255,0.7); margin: 0; line-height: 1.55; }
-.map-wrapper {
-  border-radius: 1.25rem; overflow: hidden;
-  border: 1px solid rgba(255,255,255,0.07);
-  height: 100%; min-height: 340px;
-}
-
-/* ─── FAQ ─── */
-.faq-list { max-width: 740px; margin: 0 auto; display: flex; flex-direction: column; gap: 0.65rem; }
-.faq-item {
-  background: rgba(255,255,255,0.025);
-  border: 1px solid rgba(255,255,255,0.07);
-  border-radius: 0.85rem;
-  overflow: hidden;
-  transition: border-color 0.2s;
-}
-.faq-open { border-color: rgba(104,90,255,0.3); }
-.faq-question {
-  width: 100%; background: none; border: none; text-align: left;
-  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
-  padding: 1.15rem 1.35rem;
-  font-size: 0.925rem; font-weight: 600; color: #fff; cursor: pointer;
-  transition: color 0.2s;
-}
-.faq-question:hover { color: #9ccfff; }
-.faq-chevron { flex-shrink: 0; color: rgba(255,255,255,0.4); transition: transform 0.25s; font-size: 0.8rem; }
-.faq-open .faq-chevron { color: #685aff; }
-.faq-answer {
-  max-height: 0; overflow: hidden;
-  transition: max-height 0.35s ease, padding 0.25s;
-}
-.faq-answer--open { max-height: 200px; }
-.faq-answer p {
-  padding: 0 1.35rem 1.15rem;
-  font-size: 0.875rem; color: rgba(255,255,255,0.5);
-  line-height: 1.75; margin: 0;
-}
-
-/* ─── FOOTER ─── */
-.kairo-footer {
-  background: rgba(0,0,0,0.35);
-  border-top: 1px solid rgba(255,255,255,0.06);
-  padding: 4rem 1.5rem 2rem;
-  position: relative; z-index: 1;
-}
-.footer-brand {
-  display: flex; align-items: center; gap: 0.6rem;
-  font-weight: 900; font-size: 1.15rem; letter-spacing: 0.14em;
-  color: #fff; margin-bottom: 0.85rem;
-}
-.footer-desc { font-size: 0.85rem; color: rgba(255,255,255,0.35); line-height: 1.7; margin: 0 0 1.25rem; max-width: 280px; }
-.footer-social { display: flex; gap: 0.5rem; }
-.social-btn {
-  width: 36px; height: 36px;
-  background: rgba(255,255,255,0.06);
-  border: 1px solid rgba(255,255,255,0.1);
-  border-radius: 0.5rem;
-  display: flex; align-items: center; justify-content: center;
-  color: rgba(255,255,255,0.5); font-size: 0.9rem;
-  text-decoration: none; transition: background 0.2s, color 0.2s, border-color 0.2s;
-}
-.social-btn:hover { background: rgba(104,90,255,0.2); color: #9ccfff; border-color: rgba(104,90,255,0.4); }
-.footer-heading { font-size: 0.8rem; font-weight: 700; color: rgba(255,255,255,0.5); text-transform: uppercase; letter-spacing: 0.08em; margin: 0 0 1rem; }
-.footer-links { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.4rem; }
-.footer-link {
-  background: none; border: none; padding: 0; text-align: left;
-  font-size: 0.875rem; color: rgba(255,255,255,0.4); cursor: pointer;
-  text-decoration: none; transition: color 0.2s;
-}
-.footer-link:hover { color: rgba(255,255,255,0.8); }
-.footer-contact { display: flex; flex-direction: column; gap: 0.6rem; }
-.footer-contact p { font-size: 0.875rem; color: rgba(255,255,255,0.45); margin: 0; }
-.footer-bottom {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem;
-  padding-top: 1.75rem;
-  border-top: 1px solid rgba(255,255,255,0.06);
-  margin-top: 1rem;
-}
-.footer-badges { display: flex; gap: 0.5rem; }
-.footer-badge {
-  padding: 0.2rem 0.65rem; border-radius: 2rem;
-  background: rgba(255,255,255,0.05);
-  font-size: 0.72rem; color: rgba(255,255,255,0.3); cursor: pointer;
-}
-.footer-badge:hover { color: rgba(255,255,255,0.6); }
 </style>

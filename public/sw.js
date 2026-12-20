@@ -1,6 +1,6 @@
 self.addEventListener('push', (event) => {
   const data = event.data?.json() ?? {}
-  const title = data.title ?? 'Kairo Gaming'
+  const title = data.title ?? 'NXSUS Gaming'
   const options = {
     body:  data.body  ?? '',
     icon:  data.icon  ?? '/favicon.ico',

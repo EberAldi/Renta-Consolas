@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import Swal from 'sweetalert2'
+import Swal from '@/service/alerts'
 import api from '../../../../service/api.js'
 
 export const useJuegosStore = defineStore('juegos', {

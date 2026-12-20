@@ -1,75 +1,45 @@
 <template>
-  <div class="cliente-root">
-    <div class="bg-grid" />
+  <div class="nx-panel shell">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <router-link to="/cliente/inicio" class="nx-wordmark">NXSUS</router-link>
 
-    <!-- Top Navbar -->
-    <nav class="cliente-nav">
-      <div class="nav-left">
-        <button class="nav-hamburger d-md-none" @click="menuOpen = !menuOpen">
-          <font-awesome-icon :icon="menuOpen ? 'times' : 'bars'" />
-        </button>
-        <div class="nav-brand">
-          <font-awesome-icon icon="gamepad" style="color: #f0ffc3" />
-          <span>NXSUS</span>
+        <nav class="links" aria-label="Tu cuenta">
+          <router-link
+            v-for="item in navItems"
+            :key="item.to"
+            :to="item.to"
+            class="link"
+            :class="{ 'link--active': $route.path === item.to }"
+            :aria-current="$route.path === item.to ? 'page' : undefined"
+          >{{ item.label }}</router-link>
+        </nav>
+
+        <div class="account">
+          <span class="points"><b>{{ store.puntos }}</b> puntos</span>
+          <span class="name">{{ store.user?.nombre ?? 'Cliente' }}</span>
+          <button type="button" class="logout" @click="store.logout($router)">Salir</button>
         </div>
       </div>
+    </header>
 
-      <!-- Desktop links -->
-      <div class="nav-links d-none d-md-flex">
-        <router-link
-          v-for="item in navItems"
-          :key="item.to"
-          :to="item.to"
-          class="nav-link-item"
-          :class="{ 'nav-link-active': $route.path === item.to }"
-        >
-          <font-awesome-icon :icon="item.icon" class="me-2" />
-          {{ item.label }}
-        </router-link>
-      </div>
-
-      <div class="nav-right">
-        <div class="nav-user">
-          <div class="user-avatar">
-            <font-awesome-icon icon="user" style="font-size: 0.75rem" />
-          </div>
-          <span class="user-name d-none d-md-block">{{ store.user?.nombre ?? 'Cliente' }}</span>
-        </div>
-        <div class="points-badge d-none d-md-flex">
-          <font-awesome-icon icon="tag" style="color: #f0ffc3; font-size: 0.75rem" />
-          <span>{{ store.puntos }} pts</span>
-        </div>
-        <button class="btn-logout" @click="store.logout($router)">
-          <font-awesome-icon icon="sign-out-alt" />
-        </button>
-      </div>
-    </nav>
-
-    <!-- Mobile menu -->
-    <transition name="slide-down">
-      <div v-if="menuOpen" class="mobile-menu">
-        <router-link
-          v-for="item in navItems"
-          :key="item.to"
-          :to="item.to"
-          class="mobile-link"
-          :class="{ 'mobile-link-active': $route.path === item.to }"
-          @click="menuOpen = false"
-        >
-          <font-awesome-icon :icon="item.icon" class="me-2" />
-          {{ item.label }}
-        </router-link>
-        <div class="mobile-divider" />
-        <div class="mobile-info">
-          <span>{{ store.puntos }} puntos acumulados</span>
-        </div>
-      </div>
-    </transition>
-
-    <!-- Page content -->
-    <main class="cliente-main">
+    <main class="page">
       <RouterView />
     </main>
+
+    <nav class="tabs" aria-label="Tu cuenta">
+      <router-link
+        v-for="item in navItems"
+        :key="item.to"
+        :to="item.to"
+        class="tab"
+        :class="{ 'tab--active': $route.path === item.to }"
+        :aria-current="$route.path === item.to ? 'page' : undefined"
+      >
+        <font-awesome-icon :icon="item.icon" />
+        {{ item.short }}
+      </router-link>
+    </nav>
   </div>
 </template>
 
@@ -83,14 +53,16 @@ export default {
   },
   data() {
     return {
-      menuOpen: false,
       navItems: [
-        { to: '/cliente/inicio',        icon: 'home',          label: 'Inicio' },
-        { to: '/cliente/nueva-reserva', icon: 'plus',          label: 'Nueva reserva' },
-        { to: '/cliente/mis-reservas',  icon: 'clock',         label: 'Mis reservas' },
-        { to: '/cliente/mis-puntos',    icon: 'tag',           label: 'Mis puntos' },
+        { to: '/cliente/inicio',        icon: 'home',          label: 'Inicio', short: 'Inicio' },
+        { to: '/cliente/nueva-reserva', icon: 'plus',          label: 'Nueva reserva', short: 'Reservar' },
+        { to: '/cliente/mis-reservas',  icon: 'clock',         label: 'Mis reservas', short: 'Reservas' },
+        { to: '/cliente/mis-puntos',    icon: 'tag',           label: 'Mis puntos', short: 'Puntos' },
       ],
     }
+  },
+  created() {
+    if (!this.store.user) this.store.init()
   },
   mounted() {
     this.store.fetchPuntos()
@@ -99,125 +71,36 @@ export default {
 </script>
 
 <style scoped>
-.cliente-root {
-  min-height: 100vh;
-  background-color: #0d0d1a;
-  position: relative;
-}
-.bg-grid {
-  position: fixed;
-  inset: 0;
-  background-image:
-    linear-gradient(rgba(156,207,255,0.045) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(156,207,255,0.045) 1px, transparent 1px);
-  background-size: 44px 44px;
-  pointer-events: none;
-  z-index: 0;
-}
+.shell { min-height: 100vh; background: var(--nx-bg); }
+.topbar { position: sticky; top: 0; z-index: 100; background: var(--nx-bg); border-bottom: 1px solid var(--nx-line); }
+.topbar-inner { display: flex; align-items: center; gap: 32px; max-width: 1024px; height: 64px; margin-inline: auto; padding-inline: 32px; }
 
-/* Nav */
-.cliente-nav {
-  position: sticky;
-  top: 0;
-  z-index: 100;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 1.5rem;
-  height: 60px;
-  background: rgba(13,13,26,0.92);
-  backdrop-filter: blur(12px);
-  border-bottom: 1px solid rgba(156,207,255,0.1);
-}
+.links { display: flex; gap: 4px; margin-right: auto; }
+.link { padding: 8px 12px; border-radius: var(--nx-radius); color: var(--nx-text-2); font-size: 0.9375rem; text-decoration: none; }
+.link:hover { color: var(--nx-text); }
+.link--active { color: var(--nx-text); background: var(--nx-raised); font-weight: 500; }
 
-.nav-left { display: flex; align-items: center; gap: 0.75rem; }
-.nav-brand { display: flex; align-items: center; gap: 0.5rem; font-weight: 900; font-size: 1.1rem; letter-spacing: 0.1em; color: #fff; }
+.account { display: flex; align-items: center; gap: 16px; font-size: 0.9375rem; white-space: nowrap; }
+.points { color: var(--nx-text-2); }
+.points b { color: var(--nx-text); font-weight: 500; font-variant-numeric: tabular-nums; }
+.logout { min-height: 40px; padding: 0; border: 0; background: none; color: var(--nx-text-2); }
+.logout:hover { color: var(--nx-text); text-decoration: underline; }
 
-.nav-hamburger {
-  background: none; border: none; color: rgba(255,255,255,0.6);
-  font-size: 1.1rem; padding: 0.25rem; cursor: pointer;
-  transition: color 0.2s;
-}
-.nav-hamburger:hover { color: #fff; }
+.page { max-width: 1024px; margin-inline: auto; padding: 40px 32px 64px; }
+.tabs { display: none; }
 
-.nav-links { display: flex; align-items: center; gap: 0.25rem; }
-.nav-link-item {
-  display: flex; align-items: center;
-  padding: 0.4rem 0.85rem;
-  border-radius: 0.5rem;
-  font-size: 0.875rem; font-weight: 500;
-  color: rgba(255,255,255,0.55);
-  text-decoration: none;
-  transition: color 0.2s, background 0.2s;
-}
-.nav-link-item:hover { color: #fff; background: rgba(255,255,255,0.06); }
-.nav-link-active { color: #9ccfff !important; background: rgba(156,207,255,0.1) !important; }
-
-.nav-right { display: flex; align-items: center; gap: 0.75rem; }
-.nav-user { display: flex; align-items: center; gap: 0.5rem; }
-.user-avatar {
-  width: 30px; height: 30px;
-  background: linear-gradient(135deg, #685aff, #9ccfff);
-  border-radius: 50%;
-  display: flex; align-items: center; justify-content: center;
-  color: #fff;
-}
-.user-name { font-size: 0.85rem; font-weight: 600; color: rgba(255,255,255,0.8); }
-
-.points-badge {
-  display: flex; align-items: center; gap: 0.35rem;
-  padding: 0.3rem 0.65rem;
-  background: rgba(240,255,195,0.08);
-  border: 1px solid rgba(240,255,195,0.2);
-  border-radius: 2rem;
-  font-size: 0.78rem; font-weight: 600; color: #f0ffc3;
-}
-
-.btn-logout {
-  background: none; border: none;
-  color: rgba(255,255,255,0.35);
-  font-size: 1rem; padding: 0.3rem;
-  cursor: pointer; transition: color 0.2s;
-}
-.btn-logout:hover { color: #ff6b6b; }
-
-/* Mobile menu */
-.mobile-menu {
-  position: sticky;
-  top: 60px;
-  z-index: 99;
-  background: rgba(13,13,26,0.97);
-  border-bottom: 1px solid rgba(156,207,255,0.1);
-  padding: 0.5rem 1rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-}
-.mobile-link {
-  display: flex; align-items: center;
-  padding: 0.65rem 0.85rem;
-  border-radius: 0.5rem;
-  font-size: 0.9rem; font-weight: 500;
-  color: rgba(255,255,255,0.6);
-  text-decoration: none;
-  transition: color 0.2s, background 0.2s;
-}
-.mobile-link:hover { color: #fff; background: rgba(255,255,255,0.05); }
-.mobile-link-active { color: #9ccfff; background: rgba(156,207,255,0.08); }
-.mobile-divider { border: none; border-top: 1px solid rgba(255,255,255,0.07); margin: 0.25rem 0; }
-.mobile-info { font-size: 0.78rem; color: #f0ffc3; padding: 0.35rem 0.85rem 0.5rem; opacity: 0.8; }
-
-/* Transition */
-.slide-down-enter-active, .slide-down-leave-active { transition: all 0.2s ease; }
-.slide-down-enter-from, .slide-down-leave-to { opacity: 0; transform: translateY(-8px); }
-
-/* Main */
-.cliente-main {
-  position: relative;
-  z-index: 1;
-  padding: 2rem 1.5rem;
-  max-width: 900px;
-  margin: 0 auto;
-  width: 100%;
+@media (max-width: 767px) {
+  .topbar-inner { padding-inline: 20px; }
+  .links, .name { display: none; }
+  .account { margin-left: auto; }
+  .page { padding: 24px 20px 96px; }
+  .tabs {
+    position: fixed; inset: auto 0 0; z-index: 100;
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    padding-bottom: env(safe-area-inset-bottom);
+    background: var(--nx-deep); border-top: 1px solid var(--nx-line);
+  }
+  .tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 60px; color: var(--nx-text-2); font-size: 0.75rem; text-decoration: none; }
+  .tab--active { color: var(--nx-text); font-weight: 500; box-shadow: inset 0 2px 0 var(--nx-accent); }
 }
 </style>
