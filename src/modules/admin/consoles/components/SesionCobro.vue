@@ -52,7 +52,15 @@
             <span>Precio/hora</span>
 
             <b>
-              ${{ sesion.consola.precioPorHora }}
+              ${{ Number(sesion.precioHoraAplicado) }}
+            </b>
+          </div>
+
+          <div v-if="sesion.rentaPagada > 0" class="d-flex justify-content-between mb-2">
+            <span>Ya pagado</span>
+
+            <b>
+              ${{ sesion.rentaPagada }}
             </b>
           </div>
 
@@ -60,7 +68,7 @@
 
           <div class="d-flex justify-content-between">
             <span class="fw-semibold">
-              Total
+              {{ sesion.rentaPagada > 0 ? 'Falta' : 'Total' }}
             </span>
 
             <span
@@ -91,7 +99,7 @@
           <a
             :href="paymentLink"
             target="_blank"
-            class="btn btn-outline-primary w-100 mt-2"
+            class="nx-btn nx-btn--secondary w-100 mt-2"
           >
             Abrir pago
           </a>
@@ -102,14 +110,14 @@
         <div class="d-flex gap-2">
 
           <button
-            class="btn btn-success flex-grow-1"
+            class="nx-btn nx-btn--secondary flex-grow-1"
             @click="pagarEfectivo"
           >
             Efectivo
           </button>
 
           <button
-            class="btn btn-primary flex-grow-1"
+            class="nx-btn nx-btn--primary flex-grow-1"
             @click="generarQR"
           >
 
@@ -143,6 +151,7 @@ import {
   ref,
 } from 'vue'
 
+import Swal from '@/service/alerts'
 import api
 from '../../../../service/api.js'
 
@@ -159,15 +168,8 @@ const qrLink = ref('')
 const paymentLink = ref('')
 const loadingQR = ref(false)
 
-const total = computed(() => {
-
-  return Number(
-    (
-      props.sesion.duracionHoras *
-      props.sesion.consola.precioPorHora
-    ).toFixed(2)
-  )
-})
+// Lo calcula el back con el precio al abrir y descuenta lo ya pagado
+const total = computed(() => props.sesion.rentaRestante)
 
 async function pagarEfectivo() {
 
@@ -182,6 +184,7 @@ async function pagarEfectivo() {
   } catch (error) {
 
     console.error(error)
+    Swal.fire({ icon: 'error', title: 'No se pudo cobrar', text: error.response?.data?.message ?? 'No hay conexión con el servidor' })
   }
 }
 
@@ -204,6 +207,7 @@ async function generarQR() {
   } catch (error) {
 
     console.error(error)
+    Swal.fire({ icon: 'error', title: 'No se pudo cobrar', text: error.response?.data?.message ?? 'No hay conexión con el servidor' })
 
   } finally {
 

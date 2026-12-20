@@ -102,9 +102,7 @@ export const usePosStore = defineStore('posSimple', {
     // =====================================================
 
     async pagarConQR(total, titulo) {
-      const { data } = this.sesionActual
-        ? await api.post(`/pagos/sesiones/${this.sesionActual.id}/pago`)
-        : await api.post('/pagos/qr', { total, titulo })
+      const { data } = await api.post('/pagos/qr', { total, titulo })
 
       return new Promise((resolve) => {
         let pagoAprobado = false
@@ -126,14 +124,14 @@ export const usePosStore = defineStore('posSimple', {
                   pagoAprobado = true
                   clearInterval(intervalPago)
                   mostrarEstadoPago(true)
-                  setTimeout(() => { Swal.close(); resolve(true) }, 1200)
+                  setTimeout(() => { Swal.close(); resolve(data.pagoId) }, 1200)
                   return
                 }
 
                 if (ESTADOS_ERROR.includes(s.estado)) {
                   clearInterval(intervalPago)
                   mostrarEstadoPago(false)
-                  setTimeout(() => { Swal.close(); resolve(false) }, 1500)
+                  setTimeout(() => { Swal.close(); resolve(null) }, 1500)
                 }
               } catch (error) {
                 console.error(error)
@@ -142,7 +140,7 @@ export const usePosStore = defineStore('posSimple', {
           },
           willClose: () => {
             if (intervalPago) clearInterval(intervalPago)
-            if (!pagoAprobado) resolve(false)
+            if (!pagoAprobado) resolve(null)
           },
         })
       })
@@ -179,17 +177,16 @@ export const usePosStore = defineStore('posSimple', {
 
         if (!metodoPago) return
 
+        let pagoId = null
+
         if (metodoPago === 'efectivo') {
-          if (this.sesionActual) {
-            await api.patch(`/pagos/sesiones/${this.sesionActual.id}/efectivo`, { monto: total })
-          } else {
-            await api.post('/pagos/efectivo', { total })
-          }
+          const { data } = await api.post('/pagos/efectivo', { total })
+          pagoId = data.pago.id
         }
 
         if (metodoPago === 'qr') {
-          const aprobado = await this.pagarConQR(total, 'Compra en POS')
-          if (!aprobado) return
+          pagoId = await this.pagarConQR(total, 'Compra en POS')
+          if (!pagoId) return
         }
 
         // Crear venta
@@ -199,6 +196,7 @@ export const usePosStore = defineStore('posSimple', {
         await api.post('/ventas', {
           empleadoId: authStore.user?.id ?? null,
           sesionId:   this.sesionActual?.id ?? null,
+          pagoId,
           items: this.carrito.map((item) => ({
             productoId: item.id,
             cantidad:   item.cantidad,

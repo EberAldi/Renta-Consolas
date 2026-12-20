@@ -204,16 +204,19 @@ export const usePosStore = defineStore('pos', {
 
       if (!metodoPago) return
 
+      let pagoId = null
+
       if (metodoPago === 'efectivo') {
-        await api.post('/pagos/efectivo', { total: totalExtras, sesionId: sesion.id })
+        const { data } = await api.post('/pagos/efectivo', { total: totalExtras })
+        pagoId = data.pago.id
       }
 
       if (metodoPago === 'qr') {
         const { data } = await api.post('/pagos/qr', {
           total: totalExtras,
           titulo: `Extras sesión #${sesion.id}`,
-          sesionId: sesion.id,
         })
+        pagoId = data.pagoId
 
         let pagoAprobado = false
         let intervalPago = null
@@ -263,6 +266,7 @@ export const usePosStore = defineStore('pos', {
       await api.post('/ventas', {
         empleadoId: authStore.user?.id ?? null,
         sesionId:   sesion.id,
+        pagoId,
         items: this.carrito.map((item) => ({
           productoId: item.id,
           cantidad:   item.cantidad,

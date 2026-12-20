@@ -81,7 +81,7 @@
             </div>
             <div class="d-flex justify-content-between">
               <span style="color: var(--nx-muted)">Precio/hora</span>
-              <span class="fw-semibold" style="color: var(--nx-text)">${{ sesion.consola.precioPorHora }}</span>
+              <span class="fw-semibold" style="color: var(--nx-text)">${{ Number(sesion.precioHoraAplicado) }}</span>
             </div>
             <div class="d-flex justify-content-between align-items-center">
               <span style="color: var(--nx-muted)">Pago</span>
@@ -89,7 +89,7 @@
                 Pagada
               </span>
               <span v-else class="fw-semibold" style="color: var(--nx-text)">
-                Pendiente
+                {{ sesion.rentaPagada > 0 ? `Faltan $${sesion.rentaRestante}` : 'Pendiente' }}
               </span>
             </div>
           </div>
@@ -109,6 +109,7 @@
             </button>
             <button class="btn btn-sm fw-semibold"
                     style="background: var(--nx-ok-soft); color: var(--nx-ok); border: 1px solid var(--nx-ok-line)"
+                    :disabled="sesion.pagado"
                     @click="abrirCobro(sesion)">
               Cobrar
             </button>
