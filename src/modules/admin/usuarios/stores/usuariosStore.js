@@ -18,6 +18,11 @@ export const useUsuariosStore = defineStore('usuarios', {
         this.usuarios = data
       } catch (e) {
         console.error(e)
+        Swal.fire({
+          icon: 'error',
+          title: 'No se cargaron los usuarios',
+          text: e?.response?.data?.message ?? 'No hay conexión con el servidor',
+        })
       } finally {
         this.isLoading = false
       }
@@ -65,7 +70,7 @@ export const useUsuariosStore = defineStore('usuarios', {
         Swal.fire({ icon: 'success', title: 'Eliminado', timer: 1200, showConfirmButton: false })
       } catch (e) {
         console.error(e)
-        Swal.fire({ icon: 'error', title: 'Error', text: 'No se pudo eliminar' })
+        Swal.fire({ icon: 'error', title: 'Error', text: e?.response?.data?.message ?? 'No se pudo eliminar' })
       }
     },
   },
