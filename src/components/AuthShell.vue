@@ -9,6 +9,7 @@
       <section class="auth-body">
         <h1 class="auth-title">{{ title }}</h1>
         <p class="auth-sub">{{ subtitle }}</p>
+        <p v-if="$route.query.expirada" class="auth-aviso" role="status">Tu sesión terminó. Vuelve a entrar para continuar.</p>
         <slot />
       </section>
     </main>
@@ -42,6 +43,7 @@ export default {
 .auth-body { width: 100%; max-width: 400px; margin: auto; padding: 32px 0; }
 .auth-title { margin: 0 0 8px; font-size: 2.25rem; font-weight: 600; font-stretch: 80%; line-height: 1.1; }
 .auth-sub { margin: 0 0 32px; color: var(--nx-text-2); }
+.auth-aviso { margin: 0 0 24px; padding: 12px 16px; border: 1px solid var(--nx-line); border-radius: var(--nx-radius); background: var(--nx-card); }
 .auth-side {
   display: none;
   background: var(--nx-deep);
