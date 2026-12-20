@@ -104,7 +104,7 @@ async crearConsola(payload, controles = []) {
         this.cerrarModal()
       } catch (error) {
         console.error(error)
-        Swal.fire({ icon: 'error', title: 'Error', text: 'No se pudo actualizar la consola' })
+        Swal.fire({ icon: 'error', title: 'Error', text: error.response?.data?.message ?? 'No se pudo actualizar la consola' })
       } finally {
         this.isLoading = false
       }

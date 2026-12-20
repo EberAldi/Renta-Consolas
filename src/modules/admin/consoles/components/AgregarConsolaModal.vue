@@ -80,8 +80,8 @@
             <span v-if="errors.precioPorHora" class="field-error">{{ errors.precioPorHora }}</span>
           </div>
 
-          <!-- Controles -->
-          <div class="field-group">
+          <!-- Controles: solo al crear, la edición no los modifica -->
+          <div v-if="!store.consolaEditar" class="field-group">
             <label class="field-label">Controles</label>
             <p class="field-hint">Agrega los controles físicos que tiene esta consola</p>
 
